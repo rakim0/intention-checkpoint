@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { browser } from 'wxt/browser';
+import { IntentionHistory } from '../../features/logs/IntentionHistory';
 import { filterLogs } from '../../features/logs/logs';
 import { validateRules, type Rule } from '../../features/rules/rules';
 import { request } from '../../shared/protocol';
@@ -73,6 +74,8 @@ function App() {
     catch (e) { setError(e instanceof Error ? e.message : String(e)); }
   }
 
+  const invalidDateRange = Boolean(start && end && start > end);
+
   return <main class="settings">
     <header class="brand"><span class="brand-mark" aria-hidden="true">II</span> Intention Checkpoint</header>
     <div class="heading"><div><h1>Browsing rules</h1><p class="muted">Choose where you want to pause before browsing.</p></div>
@@ -104,10 +107,11 @@ function App() {
       <h2>Intention logs</h2><p class="muted">{data?.logs.length ?? 0} recorded intentions · stored on this browser</p>
       <div class="panel">
         <div class="field-grid"><div><label for="start">From (optional)</label><input id="start" type="date" value={start} onInput={e => setStart(e.currentTarget.value)}/></div><div><label for="end">To (optional)</label><input id="end" type="date" value={end} onInput={e => setEnd(e.currentTarget.value)}/></div></div>
-        {start && end && start > end && <p class="error">Start date must be before or on the end date.</p>}
-        <div class="actions"><button class="secondary" disabled={!data || Boolean(start && end && start > end)} onClick={() => void exportLogs()}>Export JSON</button>
+        {invalidDateRange && <p class="error">Start date must be before or on the end date.</p>}
+        <div class="actions"><button class="secondary" disabled={!data || invalidDateRange} onClick={() => void exportLogs()}>Export JSON</button>
           <button class="quiet danger" disabled={!data?.logs.length} onClick={() => setConfirmClear(true)}>Clear all logs</button></div>
         {confirmClear && <div class="clear-confirm"><p><strong>Delete all intention logs?</strong> This cannot be undone.</p><div class="actions"><button class="secondary" onClick={() => setConfirmClear(false)}>Cancel</button><button class="danger-button" onClick={() => void clearLogs()}>Delete logs</button></div></div>}
+        {data && !invalidDateRange && <IntentionHistory logs={filterLogs(data.logs, start, end)} />}
       </div>
     </section>
   </main>;

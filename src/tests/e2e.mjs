@@ -72,6 +72,9 @@ try {
   await beta.getByRole('button', { name: 'Go back' }).click();
   await beta.waitForURL('about:blank');
   await settings.getByText('2 recorded intentions', { exact: false }).waitFor();
+  const history = settings.getByRole('list', { name: 'Recorded intentions' });
+  await history.getByRole('listitem').filter({ hasText: 'Continued' }).getByText('two words').waitFor();
+  await history.getByRole('listitem').filter({ hasText: 'Abandoned' }).getByText('changed mind').waitFor();
   const free = await context.newPage();
   await free.goto('http://free.test:' + port + '/');
   await free.getByText('Destination loaded').waitFor();

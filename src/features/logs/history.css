@@ -1,0 +1,28 @@
+.intention-history {
+  margin: 1rem 0 0;
+}
+
+ul.intention-history {
+  list-style: none;
+  padding: 0;
+}
+
+.intention-history li {
+  border-top: 1px solid var(--line);
+  padding: 0.9rem 0;
+  overflow-wrap: anywhere;
+}
+
+.intention-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.8rem;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.intention-text {
+  margin-top: 0.35rem;
+  white-space: pre-wrap;
+}
