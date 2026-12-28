@@ -1,13 +1,27 @@
 # Intention Checkpoint
 
-A local-first Chrome extension that asks you why you're opening a distracting website before letting you proceed. The first project in Living Intentionally.
+A local-first Chrome extension that asks you why you're opening a site you choose to monitor before letting you proceed. The first project in Living Intentionally.
+
+## Screenshots
+
+**Checkpoint** · Enter a short intention before opening a monitored site.
+
+![The checkpoint asking why you're opening a site, with a word count and Go back and Continue buttons](docs/screenshots/checkpoint.png)
+
+**Browsing rule** · Set which sites to monitor, how many words to require, and what happens when access expires.
+
+![A browsing rule with domain, minimum word count, access duration, and expiry controls](docs/screenshots/rule.png)
+
+**Intention history** · Read past intentions, filter by date, and export them as JSON.
+
+![Intention history showing a continued visit and an abandoned visit with their saved text](docs/screenshots/history.png)
 
 ## Install locally
 
-1. Run `npm install` and `npm run build` in this directory.
+1. Clone this repository, then run `npm ci` and `npm run build` from its root.
 2. Open `chrome://extensions`, then enable **Developer mode**.
 3. Choose **Load unpacked** and select this project's `.output/chrome-mv3` directory.
-4. Click the extension's toolbar icon (pin it from Chrome's Extensions menu if desired).
+4. Click the extension's toolbar icon to open settings.
 5. Add a rule group, enter one domain per line, choose your minimum words and access duration, and save.
 
 No monitored domains are configured by default. No accounts or backend are required. To update the extension after rebuilding, click its Reload button on the Extensions page.
@@ -18,7 +32,7 @@ No monitored domains are configured by default. No accounts or backend are requi
 - When you visit a monitored site, enter your intention in a full-page checkpoint.
 - A successful checkpoint grants each configured domain shared access across all open tabs for the configured duration.
 - On expiry, the extension either interrupts tabs or waits until the next navigation, based on the settings at the beginning of the session.
-- Logs are kept locally. Export JSON with optional date filters from the settings page, or explicitly clear logs.
+- Read saved intentions in the settings page. The date range filters both the history and JSON export. You can also clear all logs.
 
 The extension requests access to HTTP and HTTPS sites to intercept user-configured domains, and storage, alarms, tabs and navigation permissions to manage sessions. It does not transmit intentions or browsing logs to a server.
 
