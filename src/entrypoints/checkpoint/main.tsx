@@ -36,15 +36,7 @@ function App() {
     setError('');
     try {
       const result = await request<{ target: string }>({ type: abandon ? 'checkpoint:abandon' : 'checkpoint:continue', target, intention });
-      if (abandon) {
-        // A browser Back action after an expiry redirect could immediately
-        // re-open the blocked site. An ordinary checkpoint can go back safely
-        // when there is history; otherwise leave for a fresh tab page.
-        const tab = await browser.tabs.getCurrent();
-        if (!location.hash.startsWith('#expiry:') && history.length > 1) history.back();
-        else if (tab?.id != null) await browser.tabs.update(tab.id, { url: 'chrome://newtab/' });
-        else window.close();
-      } else location.replace(result.target);
+      if (!abandon) location.replace(result.target);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       abandoning.current = false;

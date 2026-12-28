@@ -70,6 +70,7 @@ try {
   await beta.getByRole('heading', { name: 'Why are you here?' }).waitFor();
   await beta.getByLabel('Your intention').fill('changed mind');
   await beta.getByRole('button', { name: 'Go back' }).click();
+  await beta.waitForURL('about:blank');
   await settings.getByText('2 recorded intentions', { exact: false }).waitFor();
   const free = await context.newPage();
   await free.goto('http://free.test:' + port + '/');
@@ -107,6 +108,14 @@ try {
   await gamma.getByText('Destination loaded').waitFor();
   await gamma.reload().catch(() => {});
   await gamma.getByRole('heading', { name: 'Why are you here?' }).waitFor({ timeout: 10_000 });
+
+  // Back from a monitored site also restores a real previous page.
+  const previousUrl = 'http://free.test:' + port + '/previous';
+  await free.goto(previousUrl);
+  await free.goto('http://beta.test:' + port + '/').catch(() => {});
+  await free.getByRole('button', { name: 'Go back' }).click();
+  await free.waitForURL(previousUrl);
+
 
   console.log('PASS: rule editor, before-load redirect, full URL, word validation, shared subdomain access, independent domains, abandonment, JSON export, unmonitored navigation, rule edits, and both expiry modes');
 } finally {

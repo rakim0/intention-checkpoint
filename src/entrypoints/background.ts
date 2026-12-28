@@ -91,6 +91,31 @@ export default defineBackground(() => {
     return parsed.href;
   }
 
+  async function leaveCheckpoint(tabId: number, url: string) {
+    if (new URL(url).hash.startsWith('#expiry:')) {
+      await browser.tabs.update(tabId, { url: 'about:blank' });
+      return;
+    }
+
+    try {
+      await browser.tabs.goBack(tabId);
+    } catch {
+      // Chrome can reject Back when the checkpoint replaced a new tab.
+      await browser.tabs.update(tabId, { url: 'about:blank' });
+      return;
+    }
+
+    // Keep the fallback in the worker so it survives a Back navigation
+    // that redirects straight back to this checkpoint.
+    setTimeout(() => {
+      void browser.tabs.get(tabId).then(tab => {
+        if (tab.url === url && (!tab.pendingUrl || tab.pendingUrl === url)) {
+          return browser.tabs.update(tabId, { url: 'about:blank' });
+        }
+      }).catch(() => { /* tab may have closed */ });
+    }, 750);
+  }
+
   async function dispatch(message: Request, sender: { url?: string; tab?: { id?: number } }) {
     await initialize();
     await reconcile();
@@ -127,6 +152,8 @@ export default defineBackground(() => {
         state = { ...state, logs: [...state.logs, log] };
         try { await persist(); } catch (error) { state = previous; throw error; }
       }
+      if (sender.tab?.id == null) throw new Error('Checkpoint tab unavailable.');
+      await leaveCheckpoint(sender.tab.id, sender.url);
       return { target };
     }
     if (allowed) return { target };
