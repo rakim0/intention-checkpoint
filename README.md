@@ -67,3 +67,9 @@ The E2E suite uses an isolated temporary Chromium profile and a local HTTP serve
 - [Architectural decision records](docs/adr/README.md)
 
 Weekly reflection and AI analysis are deferred; export the logs manually when you want to analyze them.
+
+## Themes
+
+Open **Appearance** in the extension settings to search 1,328 palettes or use **System default**. The selected theme applies to settings and checkpoints and is stored in your browser.
+
+Palette names and color values come from [iTerm2 Color Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes/tree/76947939522a9f595f907b032e9afc0f9ccdd3d1/schemes). See the [upstream license notice](src/features/themes/UPSTREAM-LICENSE.txt) and [individual theme credits and terms](https://github.com/mbadolato/iTerm2-Color-Schemes/blob/76947939522a9f595f907b032e9afc0f9ccdd3d1/licenses.yml).

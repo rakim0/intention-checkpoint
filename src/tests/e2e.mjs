@@ -55,6 +55,15 @@ try {
   await page.goto(target).catch(() => {});
   await page.getByRole('heading', { name: 'Why are you here?' }).waitFor({ timeout: 8000 });
   assert.equal(requested.some(r => r.host?.startsWith('alpha.test:')), false, 'destination must not receive a request before the checkpoint');
+  const palette = settings.getByLabel('Theme', { exact: true });
+  await settings.getByLabel('Find a theme').fill('Dracula');
+  await palette.selectOption('Dracula');
+  await page.locator('html[data-terminal-theme]').waitFor({ state: 'attached' });
+  await settings.reload();
+  await settings.waitForFunction(() => document.querySelector('#extension-theme')?.value === 'Dracula');
+  await palette.selectOption('');
+  await page.locator('html[data-terminal-theme]').waitFor({ state: 'detached' });
+
   await page.getByLabel('Your intention').fill('one');
   assert.equal(await page.getByRole('button', { name: 'Continue' }).isEnabled(), false);
   await page.getByLabel('Your intention').fill('two words');

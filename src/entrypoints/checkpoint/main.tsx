@@ -2,11 +2,13 @@ import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { browser } from 'wxt/browser';
 import { checkpointTarget, countWords } from '../../features/checkpoint/intention';
+import { useTheme } from '../../features/themes/theme';
 import { request } from '../../shared/protocol';
 import type { Checkpoint } from '../../shared/protocol';
 import '../../shared/style.css';
 
 function App() {
+  useTheme();
   const [info, setInfo] = useState<Checkpoint>();
   const [intention, setIntention] = useState('');
   const [error, setError] = useState('');

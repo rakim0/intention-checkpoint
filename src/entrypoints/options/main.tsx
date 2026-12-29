@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { browser } from 'wxt/browser';
 import { IntentionHistory } from '../../features/logs/IntentionHistory';
+import { ThemePicker } from '../../features/themes/ThemePicker';
 import { filterLogs } from '../../features/logs/logs';
 import { validateRules, type Rule } from '../../features/rules/rules';
 import { request } from '../../shared/protocol';
@@ -114,6 +115,7 @@ function App() {
         {data && !invalidDateRange && <IntentionHistory logs={filterLogs(data.logs, start, end)} />}
       </div>
     </section>
+    <ThemePicker />
   </main>;
 }
 render(<App />, document.getElementById('app')!);
