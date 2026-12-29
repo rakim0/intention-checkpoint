@@ -1,5 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
-import { saveTheme, themeColors, themeNames, useTheme } from './theme';
+import { saveTheme, themeColors, themeNames, themeShade, useTheme } from './theme';
 import './picker.css';
 
 const pageSize = 30;
@@ -9,11 +9,14 @@ export function ThemePicker() {
   const results = useRef<HTMLUListElement>(null);
   const [preview, setPreview] = useState<string>();
   const theme = useTheme(preview);
+  const [shade, setShade] = useState('all');
   const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(pageSize);
   const [error, setError] = useState(false);
   const query = search.trim().toLowerCase();
-  const matching = ['', ...themeNames].filter(name => (name || 'System default').toLowerCase().includes(query));
+  const matching = ['', ...themeNames].filter(name =>
+    (name || 'System default').toLowerCase().includes(query) &&
+    (shade === 'all' || themeShade(name) === shade));
 
   async function choose(name: string) {
     setError(false);
@@ -44,22 +47,40 @@ export function ThemePicker() {
   return <section class="panel appearance" onKeyDown={navigate}>
     <h2>Appearance</h2>
     <p class="hint">Hover or use ↑ and ↓ to preview. Click or press Enter to save.</p>
-    <label for="theme-search">Find a theme</label>
-    <input ref={searchInput} id="theme-search" type="search" value={search} onInput={event => {
-      setSearch(event.currentTarget.value);
-      setLimit(pageSize);
-      setPreview(undefined);
-    }} />
+    <div class="field-grid">
+      <div>
+        <label for="theme-search">Find a theme</label>
+        <input ref={searchInput} id="theme-search" type="search" value={search} onInput={event => {
+          setSearch(event.currentTarget.value);
+          setLimit(pageSize);
+          setPreview(undefined);
+        }} />
+      </div>
+      <div>
+        <label for="theme-shade">Light or dark</label>
+        <select id="theme-shade" value={shade} onChange={event => {
+          setShade(event.currentTarget.value);
+          setLimit(pageSize);
+          setPreview(undefined);
+        }}>
+          <option value="all">All themes</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+    </div>
     <ul ref={results} class="theme-results" aria-label="Themes" onMouseLeave={() => setPreview(undefined)}>
       {matching.slice(0, limit).map(name => {
         const palette = themeColors(name);
+        const swatches = palette
+          ? [...new Set(Object.values(palette))].map(hex => '#' + hex)
+          : ['var(--surface)', 'currentColor', 'var(--accent)'];
         return <li key={name}>
           <button type="button" class="secondary theme-option" aria-pressed={name === theme}
             onMouseEnter={() => setPreview(name)} onFocus={() => setPreview(name)}
             onBlur={() => setPreview(undefined)} onClick={() => void choose(name)}>
             <span class="theme-swatches" aria-hidden="true">
-              {(palette ? Object.values(palette).map(hex => '#' + hex) : ['var(--surface)', 'currentColor', 'var(--accent)'])
-                .map((color, index) => <span key={index} style={{ background: color }} />)}
+              {swatches.map(color => <span key={color} style={{ background: color }} />)}
             </span>
             <span>{name || 'System default'}</span>
             {name === theme && <span aria-hidden="true" class="theme-selected">✓</span>}

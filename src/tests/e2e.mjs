@@ -59,6 +59,11 @@ try {
   const settingsTheme = settings.locator('html[data-terminal-theme]');
   const checkpointTheme = page.locator('html[data-terminal-theme]');
   await settings.getByLabel('Find a theme').fill('Dracula');
+  const shade = settings.getByLabel('Light or dark');
+  await shade.selectOption('light');
+  await dracula.waitFor({ state: 'hidden' });
+  await shade.selectOption('dark');
+  await dracula.waitFor();
   await dracula.hover();
   await settingsTheme.waitFor({ state: 'attached' });
   assert.equal(await checkpointTheme.count(), 0);

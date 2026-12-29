@@ -6,6 +6,17 @@ const key = 'appearance-theme';
 const colors = new Map(palettes.map(([name, background, foreground, accent]) =>
   [name, { background, foreground, accent }] as const));
 export const themeNames = [...colors.keys()];
+export function themeShade(name: string) {
+  const palette = colors.get(name);
+  if (!palette) return undefined;
+
+  const channels = [0, 2, 4].map(offset => {
+    const value = parseInt(palette.background.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  const [red, green, blue] = channels;
+  return red * 0.2126 + green * 0.7152 + blue * 0.0722 > 0.179 ? 'light' : 'dark';
+}
 export const themeColors = (name: string) => colors.get(name);
 
 export function useTheme(preview?: string) {
