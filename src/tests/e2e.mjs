@@ -64,8 +64,15 @@ try {
   assert.equal(await checkpointTheme.count(), 0);
   await settings.getByRole('heading', { name: 'Appearance' }).hover();
   await settingsTheme.waitFor({ state: 'detached' });
-  await dracula.focus();
+  const themeSearch = settings.getByLabel('Find a theme');
+  await themeSearch.focus();
+  await themeSearch.press('ArrowDown');
   await settingsTheme.waitFor({ state: 'attached' });
+  await dracula.press('Escape');
+  await settingsTheme.waitFor({ state: 'detached' });
+  assert.equal(await themeSearch.evaluate(input => input === document.activeElement), true);
+  await themeSearch.press('ArrowDown');
+  assert.equal(await dracula.evaluate(button => button === document.activeElement), true);
   await dracula.press('Enter');
   await checkpointTheme.waitFor({ state: 'attached' });
   await settings.reload();

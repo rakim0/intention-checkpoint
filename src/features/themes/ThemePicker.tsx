@@ -1,10 +1,12 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { saveTheme, themeColors, themeNames, useTheme } from './theme';
 import './picker.css';
 
 const pageSize = 30;
 
 export function ThemePicker() {
+  const searchInput = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLUListElement>(null);
   const [preview, setPreview] = useState<string>();
   const theme = useTheme(preview);
   const [search, setSearch] = useState('');
@@ -19,18 +21,36 @@ export function ThemePicker() {
     catch { setError(true); }
   }
 
-  return <section class="panel appearance" onKeyDown={event => {
-    if (event.key === 'Escape') setPreview(undefined);
-  }}>
+  function navigate(event: KeyboardEvent) {
+    if (event.key === 'Escape' && preview !== undefined) {
+      event.preventDefault();
+      setPreview(undefined);
+      searchInput.current?.focus();
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const options = Array.from(results.current?.querySelectorAll('button') ?? []);
+    const current = options.findIndex(option => option === event.target);
+    if (!options.length || (current < 0 && event.target !== searchInput.current)) return;
+
+    event.preventDefault();
+    const next = event.key === 'ArrowDown'
+      ? Math.min(current + 1, options.length - 1)
+      : current < 0 ? options.length - 1 : current - 1;
+    if (next < 0) searchInput.current?.focus();
+    else options[next]?.focus();
+  }
+
+  return <section class="panel appearance" onKeyDown={navigate}>
     <h2>Appearance</h2>
-    <p class="hint">Hover or focus to preview. Select to save.</p>
+    <p class="hint">Hover or use ↑ and ↓ to preview. Click or press Enter to save.</p>
     <label for="theme-search">Find a theme</label>
-    <input id="theme-search" type="search" value={search} onInput={event => {
+    <input ref={searchInput} id="theme-search" type="search" value={search} onInput={event => {
       setSearch(event.currentTarget.value);
       setLimit(pageSize);
       setPreview(undefined);
     }} />
-    <ul class="theme-results" aria-label="Themes" onMouseLeave={() => setPreview(undefined)}>
+    <ul ref={results} class="theme-results" aria-label="Themes" onMouseLeave={() => setPreview(undefined)}>
       {matching.slice(0, limit).map(name => {
         const palette = themeColors(name);
         return <li key={name}>
