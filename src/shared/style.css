@@ -6,15 +6,6 @@ label,legend{display:block;font-weight:550;font-size:.9rem;margin:.9rem 0 .35rem
 @media(prefers-color-scheme:dark){:root{color:#e7eae3;background:#202520;--surface:#292e29;--accent:#9cc5b0;--muted:#b2bab1;--line:#414b42}input:not([type=radio]),textarea{background:#242a24;color:#e7eae3;border-color:#566259}button:not(.secondary):not(.quiet){color:#192c22}.brand-mark{color:#192c22}.notice{color:#d0e9d8;background:#30483a}.error{background:#402b28;color:#f1b6ad}.danger{color:#efa9a1!important}.danger-button{color:white!important}}
 
 .appearance { margin-top: 2rem; }
-.appearance select {
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: .8rem .9rem;
-}
 :root[data-terminal-theme] {
   color: var(--theme-foreground);
   background: var(--theme-background);

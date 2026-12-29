@@ -6,8 +6,9 @@ const key = 'appearance-theme';
 const colors = new Map(palettes.map(([name, background, foreground, accent]) =>
   [name, { background, foreground, accent }] as const));
 export const themeNames = [...colors.keys()];
+export const themeColors = (name: string) => colors.get(name);
 
-export function useTheme() {
+export function useTheme(preview?: string) {
   const [theme, setTheme] = useState('');
   useEffect(() => {
     let active = true;
@@ -26,15 +27,16 @@ export function useTheme() {
       browser.storage.local.onChanged.removeListener(changed);
     };
   }, []);
+  const displayedTheme = preview ?? theme;
   useEffect(() => {
     const root = document.documentElement;
-    const palette = colors.get(theme);
+    const palette = colors.get(displayedTheme);
     root.toggleAttribute('data-terminal-theme', Boolean(palette));
     for (const name of ['background', 'foreground', 'accent'] as const) {
       if (palette) root.style.setProperty('--theme-' + name, '#' + palette[name]);
       else root.style.removeProperty('--theme-' + name);
     }
-  }, [theme]);
+  }, [displayedTheme]);
   return theme;
 }
 
