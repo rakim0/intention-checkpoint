@@ -44,17 +44,29 @@ export function ThemePicker() {
   }
 
   return <section class="panel appearance">
-    <div class="heading appearance-row">
-      <div><h2>Theme</h2><p class="muted">{theme || 'System default'}</p></div>
-      <button class="secondary" onClick={() => {
+    <button type="button" class="quiet theme-preview-button" aria-label="Choose theme"
+      aria-describedby="current-theme-name" onClick={() => {
         setSearch('');
         setShade(themeShade(theme) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
         setError(false);
         dialog.current?.showModal();
         setOpen(true);
         searchInput.current?.focus();
-      }}>Choose theme</button>
-    </div>
+      }}>
+      <span class="theme-checkpoint-preview" aria-hidden="true">
+        <span class="site-label">reddit.com</span>
+        <strong>Why are you here?</strong>
+        <span class="theme-preview-intention">I’m looking for a specific thread.</span>
+        <span class="theme-preview-actions">
+          <span>Go back</span>
+          <span>Continue</span>
+        </span>
+      </span>
+      <span class="theme-preview-caption">
+        <strong id="current-theme-name">{theme || 'System default'}</strong>
+        <span>Browse themes <span aria-hidden="true">↗</span></span>
+      </span>
+    </button>
     <dialog ref={dialog} class="theme-dialog" aria-label="Choose theme" onKeyDown={event => {
       if (event.key === 'Escape') {
         event.preventDefault();

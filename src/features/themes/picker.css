@@ -110,3 +110,70 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
 
 .theme-command-status kbd { margin-right: .22rem; }
 .theme-command-status kbd:not(:first-child) { margin-left: .35rem; }
+
+.appearance .theme-preview-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  color: inherit;
+  text-align: left;
+  white-space: normal;
+}
+
+.appearance .theme-preview-button:hover {
+  filter: none;
+  border-color: var(--accent);
+}
+
+.theme-checkpoint-preview {
+  display: grid;
+  gap: .7rem;
+  padding: clamp(1rem, 5vw, 2.5rem);
+  background: var(--theme-background, var(--surface));
+  color: var(--theme-foreground, inherit);
+}
+
+.theme-checkpoint-preview > strong {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+
+.theme-preview-intention {
+  padding: .7rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: .9rem;
+}
+
+.theme-preview-actions,
+.theme-preview-caption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+
+.theme-preview-actions {
+  justify-content: flex-end;
+  font-size: .8rem;
+}
+
+.theme-preview-actions span:last-child {
+  border-radius: 6px;
+  padding: .35rem .65rem;
+  background: var(--accent);
+  color: var(--theme-background, var(--surface));
+}
+
+.theme-preview-caption {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: .65rem 1rem;
+  font-size: .875rem;
+}
+
+.theme-preview-caption > span { color: var(--accent); }

@@ -72,5 +72,3 @@ label,legend{display:block;font-weight:550;font-size:.9rem;margin:.9rem 0 .35rem
 .settings [role=tabpanel] > .appearance,
 .settings .log-section[role=tabpanel] { margin-top: 0; }
 .settings [role=tabpanel] > .appearance { border: 0; padding: 0; }
-.appearance-row p { margin-top: .2rem; }
-.appearance-row button.secondary { border-color: var(--line); }
