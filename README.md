@@ -14,7 +14,15 @@ A local-first Chrome extension that asks you why you're opening a site you choos
 
 **Intention history** · Read past intentions, filter by date, and export them as JSON.
 
-![Intention history showing a continued visit and an abandoned visit with their saved text](docs/screenshots/history.png)
+![Intention logs showing date filters, Went back and Proceeded counts, and two saved intentions](docs/screenshots/history.png)
+
+**Appearance** · See a sample checkpoint in your current theme. Select the preview card to choose a theme.
+
+![Appearance tab showing the Dracula theme and a clickable checkpoint preview](docs/screenshots/appearance.png)
+
+**Theme picker** · Search the catalog, switch between light and dark themes, and preview with the arrow keys before applying.
+
+![Theme picker showing a search for Catppuccin, the sun and moon filter, and a highlighted preview](docs/screenshots/theme-picker.png)
 
 ## Install locally
 
@@ -70,6 +78,6 @@ Weekly reflection and AI analysis are deferred; export the logs manually when yo
 
 ## Themes
 
-Open **Appearance** in the extension settings to search 1,328 palettes or use **System default**. The selected theme applies to settings and checkpoints and is stored in your browser.
+Open **Appearance** in the extension settings and select the checkpoint preview to search 1,328 palettes or use **System default**. The selected theme applies to settings and checkpoints and is stored in your browser.
 
 Palette names and color values come from [iTerm2 Color Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes/tree/76947939522a9f595f907b032e9afc0f9ccdd3d1/schemes). See the [upstream license notice](src/features/themes/UPSTREAM-LICENSE.txt) and [individual theme credits and terms](https://github.com/mbadolato/iTerm2-Color-Schemes/blob/76947939522a9f595f907b032e9afc0f9ccdd3d1/licenses.yml).
