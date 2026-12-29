@@ -38,26 +38,35 @@ label,legend{display:block;font-weight:550;font-size:.9rem;margin:.9rem 0 .35rem
 }
 
 .settings-tabs {
+  position: relative;
+  top: 1px;
   display: flex;
   flex-wrap: wrap;
-  gap: .25rem .8rem;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 1.5rem;
+  gap: .25rem;
+  padding-inline: .5rem;
 }
 
 .settings .settings-tabs button[role=tab] {
-  background: transparent;
+  background: color-mix(in srgb, var(--surface), var(--line) 25%);
   color: var(--muted);
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  padding: .55rem .45rem;
+  border: 1px solid var(--line);
+  border-radius: 9px 9px 0 0;
+  padding: .55rem clamp(.45rem, 2vw, 1rem);
 }
 
 .settings .settings-tabs button[aria-selected=true] {
-  color: var(--accent);
-  border-bottom-color: currentColor;
+  background: var(--surface);
+  color: inherit;
+  border-bottom-color: var(--surface);
+}
+
+.settings [role=tabpanel] {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: clamp(.8rem, 3vw, 1.5rem);
 }
 
 .settings [role=tabpanel] > .appearance,
 .settings .log-section[role=tabpanel] { margin-top: 0; }
+.settings [role=tabpanel] > .appearance { border: 0; padding: 0; }
