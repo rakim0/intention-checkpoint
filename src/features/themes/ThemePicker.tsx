@@ -2,109 +2,110 @@ import { useRef, useState } from 'preact/hooks';
 import { saveTheme, themeColors, themeNames, themeShade, useTheme } from './theme';
 import './picker.css';
 
-const pageSize = 12;
-
 export function ThemePicker() {
   const dialog = useRef<HTMLDialogElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLUListElement>(null);
+  const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<string>();
   const theme = useTheme(preview);
   const [shade, setShade] = useState('all');
   const [search, setSearch] = useState('');
-  const [limit, setLimit] = useState(pageSize);
   const [error, setError] = useState(false);
   const query = search.trim().toLowerCase();
   const matching = ['', ...themeNames].filter(name =>
     (name || 'System default').toLowerCase().includes(query) &&
     (shade === 'all' || themeShade(name) === shade));
+  const active = preview === undefined ? -1 : matching.indexOf(preview);
 
   async function choose(name: string) {
     setError(false);
-    try { await saveTheme(name); }
-    catch { setError(true); }
+    try {
+      await saveTheme(name);
+      dialog.current?.close();
+    } catch {
+      setError(true);
+    }
   }
 
   function navigate(event: KeyboardEvent) {
-    if (event.key === 'Escape' && preview !== undefined) {
+    if (event.isComposing || !matching.length) return;
+    if (event.key === 'Enter' && active >= 0) {
       event.preventDefault();
-      setPreview(undefined);
-      searchInput.current?.focus();
-      return;
+      void choose(matching[active]);
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    const options = Array.from(results.current?.querySelectorAll('button') ?? []);
-    const current = options.findIndex(option => option === event.target);
-    if (!options.length || (current < 0 && event.target !== searchInput.current)) return;
-
     event.preventDefault();
-    const next = event.key === 'ArrowDown'
-      ? Math.min(current + 1, options.length - 1)
-      : current < 0 ? options.length - 1 : current - 1;
-    if (next < 0) searchInput.current?.focus();
-    else options[next]?.focus();
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    const next = active < 0 ? (step === 1 ? 0 : matching.length - 1)
+      : (active + step + matching.length) % matching.length;
+    setPreview(matching[next]);
+    results.current?.children[next]?.scrollIntoView({ block: 'nearest' });
   }
 
   return <section class="panel appearance">
     <div class="heading">
       <div><h2>Appearance</h2><p class="muted">{theme || 'System default'}</p></div>
       <button class="secondary" onClick={() => {
+        setSearch('');
+        setShade('all');
+        setError(false);
         dialog.current?.showModal();
+        setOpen(true);
         searchInput.current?.focus();
       }}>Choose theme</button>
     </div>
-    <dialog ref={dialog} class="panel theme-dialog" aria-labelledby="theme-dialog-title"
-      onKeyDown={navigate} onClose={() => setPreview(undefined)}>
-      <div class="heading">
-        <h2 id="theme-dialog-title">Choose theme</h2>
-        <button class="quiet" onClick={() => dialog.current?.close()}>Close</button>
-      </div>
-      <p class="hint">Hover or use ↑ and ↓ to preview. Click or press Enter to save.</p>
-      <div class="field-grid">
-        <div>
-          <label for="theme-search">Find a theme</label>
-          <input ref={searchInput} id="theme-search" type="search" value={search} onInput={event => {
+    <dialog ref={dialog} class="theme-dialog" aria-label="Choose theme" onKeyDown={event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dialog.current?.close();
+      }
+    }} onClose={() => {
+      setOpen(false);
+      setPreview(undefined);
+    }}>
+      <div class="theme-command-bar">
+        <input ref={searchInput} type="search" role="combobox" aria-label="Find a theme"
+          aria-expanded={open} aria-controls="theme-results" aria-autocomplete="list"
+          aria-activedescendant={active < 0 ? undefined : 'theme-option-' + active}
+          placeholder="Search themes…" value={search} onKeyDown={navigate} onInput={event => {
             setSearch(event.currentTarget.value);
-            setLimit(pageSize);
             setPreview(undefined);
+            results.current?.scrollTo(0, 0);
           }} />
-        </div>
-        <div>
-          <label for="theme-shade">Light or dark</label>
-          <select id="theme-shade" value={shade} onChange={event => {
-            setShade(event.currentTarget.value);
-            setLimit(pageSize);
-            setPreview(undefined);
-          }}>
-            <option value="all">All themes</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </div>
+        <select aria-label="Light or dark" value={shade} onChange={event => {
+          setShade(event.currentTarget.value);
+          setPreview(undefined);
+          results.current?.scrollTo(0, 0);
+          searchInput.current?.focus();
+        }}>
+          <option value="all">All themes</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <button class="quiet" onClick={() => dialog.current?.close()} aria-label="Close theme picker">Esc</button>
       </div>
-      <div class="theme-dialog-results">
-        <ul ref={results} class="theme-results" aria-label="Themes" onMouseLeave={() => setPreview(undefined)}>
-          {matching.slice(0, limit).map(name => {
-            const palette = themeColors(name);
-            const chipColors = palette && {
-              '--chip-background': '#' + palette.background,
-              '--chip-foreground': '#' + palette.foreground,
-              '--chip-accent': '#' + palette.accent,
-            };
-            return <li key={name}>
-              <button type="button" class="theme-option" style={chipColors} aria-pressed={name === theme}
-                onMouseEnter={() => setPreview(name)} onFocus={() => setPreview(name)}
-                onBlur={() => setPreview(undefined)} onClick={() => void choose(name)}>
-                <span>{name || 'System default'}</span>
-                {name === theme && <span aria-hidden="true" class="theme-selected">✓</span>}
-              </button>
-            </li>;
-          })}
-        </ul>
-        {!matching.length && <p class="hint">No matching themes.</p>}
-        {matching.length > limit && <button class="secondary" onClick={() => setLimit(limit + pageSize)}>Show more themes</button>}
-      </div>
+      <ul ref={results} id="theme-results" class="theme-results" role="listbox" aria-label="Themes">
+        {open && matching.map((name, index) => {
+          const palette = themeColors(name);
+          return <li key={name} id={'theme-option-' + index} class="theme-option" role="option"
+            aria-selected={index === active} aria-label={name || 'System default'}
+            onMouseMove={() => { if (name !== preview) setPreview(name); }}
+            onMouseDown={event => event.preventDefault()} onClick={() => void choose(name)}>
+            <span>{name || 'System default'}</span>
+            <span class="theme-option-end" aria-hidden="true">
+              {name === theme && '✓'}
+              {palette && <span class="theme-swatches">
+                {[...new Set(Object.values(palette))].map(color =>
+                  <span key={color} style={{ backgroundColor: '#' + color }} />)}
+              </span>}
+            </span>
+          </li>;
+        })}
+      </ul>
+      {!matching.length && <p class="theme-command-status">No matching themes.</p>}
       {error && <p class="error" role="alert">Could not save the theme.</p>}
+      <div class="theme-command-status"><kbd>↑</kbd> <kbd>↓</kbd> Preview <kbd>Enter</kbd> Apply <kbd>Esc</kbd> Close</div>
     </dialog>
   </section>;
 }
