@@ -73,7 +73,7 @@ export function ThemePicker() {
             setPreview(undefined);
             results.current?.scrollTo(0, 0);
           }} />
-        <div class="theme-shade-toggle" role="group" aria-label="Light or dark">
+        <div class="theme-shade-toggle" data-shade={shade} role="group" aria-label="Light or dark">
           {([['light', '☀️', 'Light themes'], ['dark', '🌙', 'Dark themes']] as const)
             .map(([value, icon, label]) => <button key={value} type="button" aria-label={label}
               aria-pressed={shade === value} title={label} onClick={() => {
