@@ -76,6 +76,7 @@ try {
   await picker.waitFor({ state: 'hidden' });
   await settingsTheme.waitFor({ state: 'detached' });
   await settings.getByRole('button', { name: 'Choose theme' }).click();
+  await picker.getByRole('button', { name: 'Dark themes' }).click();
   await themeSearch.fill('Dracula');
   await themeSearch.press('ArrowDown');
   assert.equal(await dracula.getAttribute('aria-selected'), 'true');

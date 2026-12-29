@@ -9,13 +9,13 @@ export function ThemePicker() {
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<string>();
   const theme = useTheme(preview);
-  const [shade, setShade] = useState('all');
+  const [shade, setShade] = useState<'light' | 'dark'>('light');
   const [search, setSearch] = useState('');
   const [error, setError] = useState(false);
   const query = search.trim().toLowerCase();
   const matching = ['', ...themeNames].filter(name =>
     (name || 'System default').toLowerCase().includes(query) &&
-    (shade === 'all' || themeShade(name) === shade));
+    (!name || themeShade(name) === shade));
   const active = preview === undefined ? -1 : matching.indexOf(preview);
 
   async function choose(name: string) {
@@ -48,7 +48,7 @@ export function ThemePicker() {
       <div><h2>Appearance</h2><p class="muted">{theme || 'System default'}</p></div>
       <button class="secondary" onClick={() => {
         setSearch('');
-        setShade('all');
+        setShade(themeShade(theme) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
         setError(false);
         dialog.current?.showModal();
         setOpen(true);
@@ -74,7 +74,7 @@ export function ThemePicker() {
             results.current?.scrollTo(0, 0);
           }} />
         <div class="theme-shade-toggle" role="group" aria-label="Light or dark">
-          {([['all', 'All', 'All themes'], ['light', '☀️', 'Light themes'], ['dark', '🌙', 'Dark themes']] as const)
+          {([['light', '☀️', 'Light themes'], ['dark', '🌙', 'Dark themes']] as const)
             .map(([value, icon, label]) => <button key={value} type="button" aria-label={label}
               aria-pressed={shade === value} title={label} onClick={() => {
                 setShade(value);
