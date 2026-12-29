@@ -4,11 +4,10 @@ import { countWords } from '../features/checkpoint/intention';
 import type { Log } from '../features/logs/logs';
 import { matchRule } from '../features/rules/rules';
 import { activeSession, startSession } from '../features/sessions/sessions';
-import { emptyState, withRules, type State } from '../shared/state';
+import { emptyState, withRules, stateStorageKey as KEY, type State } from '../shared/state';
 import type { Request, Checkpoint } from '../shared/protocol';
 import { networkRules } from '../features/navigation/network';
 
-const KEY = 'intention-checkpoint-state';
 const ALARM = 'session-expiry';
 
 export default defineBackground(() => {

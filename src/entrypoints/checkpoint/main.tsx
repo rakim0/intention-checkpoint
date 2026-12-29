@@ -5,6 +5,7 @@ import { checkpointTarget, countWords } from '../../features/checkpoint/intentio
 import { useTheme } from '../../features/themes/theme';
 import { request } from '../../shared/protocol';
 import type { Checkpoint } from '../../shared/protocol';
+import { stateStorageKey } from '../../shared/state';
 import '../../shared/style.css';
 
 function App() {
@@ -27,8 +28,11 @@ function App() {
       }).catch(error => { if (!disposed) setError(error.message); });
     };
     refresh();
-    browser.storage.onChanged.addListener(refresh);
-    return () => { disposed = true; browser.storage.onChanged.removeListener(refresh); };
+    const onStorageChange = (changes: Record<string, unknown>, area: string) => {
+      if (area === 'local' && stateStorageKey in changes) refresh();
+    };
+    browser.storage.onChanged.addListener(onStorageChange);
+    return () => { disposed = true; browser.storage.onChanged.removeListener(onStorageChange); };
   }, [target]);
 
   const act = async (abandon: boolean) => {

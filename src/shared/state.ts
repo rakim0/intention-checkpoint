@@ -2,6 +2,8 @@ import type { Log } from '../features/logs/logs';
 import { validateRules, type Rule } from '../features/rules/rules';
 import type { Session } from '../features/sessions/sessions';
 
+export const stateStorageKey = 'intention-checkpoint-state';
+
 export interface State {
   rules: Rule[];
   sessions: Session[];

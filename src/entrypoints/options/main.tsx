@@ -7,6 +7,7 @@ import { filterLogs } from '../../features/logs/logs';
 import { validateRules, type Rule } from '../../features/rules/rules';
 import { request } from '../../shared/protocol';
 import type { Settings } from '../../shared/protocol';
+import { stateStorageKey } from '../../shared/state';
 import '../../shared/style.css';
 
 type Draft = Omit<Rule, 'domains' | 'minWords' | 'durationMinutes'> & { domains: string; minWords: string; durationMinutes: string };
@@ -34,8 +35,11 @@ function App() {
   useEffect(() => { void load(); }, []);
   useEffect(() => {
     const refresh = () => { void request<Settings>({ type: 'settings:get' }).then(setData).catch(console.error); };
-    browser.storage.onChanged.addListener(refresh);
-    return () => browser.storage.onChanged.removeListener(refresh);
+    const onStorageChange = (changes: Record<string, unknown>, area: string) => {
+      if (area === 'local' && stateStorageKey in changes) refresh();
+    };
+    browser.storage.onChanged.addListener(onStorageChange);
+    return () => browser.storage.onChanged.removeListener(onStorageChange);
   }, []);
 
   function change(id: string, patch: Partial<Draft>) {

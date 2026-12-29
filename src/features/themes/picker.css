@@ -48,3 +48,30 @@
   color: inherit;
   background: var(--surface);
 }
+
+html:has(.theme-dialog[open]) { overflow: hidden; }
+
+.theme-dialog {
+  width: min(44rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  color: inherit;
+  overflow: hidden;
+}
+
+.theme-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.theme-dialog::backdrop { background: #0006; }
+
+.theme-dialog-results {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 .45rem .45rem;
+}
+
+.theme-dialog .theme-results {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+}

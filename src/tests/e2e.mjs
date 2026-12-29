@@ -55,6 +55,9 @@ try {
   await page.goto(target).catch(() => {});
   await page.getByRole('heading', { name: 'Why are you here?' }).waitFor({ timeout: 8000 });
   assert.equal(requested.some(r => r.host?.startsWith('alpha.test:')), false, 'destination must not receive a request before the checkpoint');
+  await settings.getByRole('button', { name: 'Choose theme' }).click();
+  const picker = settings.getByRole('dialog', { name: 'Choose theme' });
+  await picker.waitFor();
   const dracula = settings.getByRole('button', { name: 'Dracula', exact: true });
   const settingsTheme = settings.locator('html[data-terminal-theme]');
   const checkpointTheme = page.locator('html[data-terminal-theme]');
@@ -69,7 +72,7 @@ try {
   await dracula.hover();
   await settingsTheme.waitFor({ state: 'attached' });
   assert.equal(await checkpointTheme.count(), 0);
-  await settings.getByRole('heading', { name: 'Appearance' }).hover();
+  await picker.getByRole('heading', { name: 'Choose theme' }).hover();
   await settingsTheme.waitFor({ state: 'detached' });
   const themeSearch = settings.getByLabel('Find a theme');
   await themeSearch.focus();
@@ -88,8 +91,11 @@ try {
   await checkpointTheme.waitFor({ state: 'attached' });
   await settings.reload();
   await settingsTheme.waitFor({ state: 'attached' });
-  await settings.getByRole('button', { name: 'System default', exact: true }).click();
+  await settings.getByRole('button', { name: 'Choose theme' }).click();
+  await picker.getByRole('button', { name: 'System default', exact: true }).click();
   await checkpointTheme.waitFor({ state: 'detached' });
+  await picker.getByRole('button', { name: 'Close', exact: true }).click();
+  await picker.waitFor({ state: 'hidden' });
 
   await page.getByLabel('Your intention').fill('one');
   assert.equal(await page.getByRole('button', { name: 'Continue' }).isEnabled(), false);
