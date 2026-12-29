@@ -150,7 +150,7 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
 }
 
 .theme-preview-actions,
-.theme-preview-caption {
+.theme-preview-header {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -169,11 +169,11 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
   color: var(--theme-background, var(--surface));
 }
 
-.theme-preview-caption {
+.theme-preview-header {
   justify-content: space-between;
-  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   padding: .65rem 1rem;
   font-size: .875rem;
 }
 
-.theme-preview-caption > span { color: var(--accent); }
+.theme-preview-header > span { color: var(--accent); }

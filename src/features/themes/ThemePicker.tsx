@@ -45,7 +45,7 @@ export function ThemePicker() {
 
   return <section class="panel appearance">
     <button type="button" class="quiet theme-preview-button" aria-label="Choose theme"
-      aria-describedby="current-theme-name" onClick={() => {
+      aria-haspopup="dialog" aria-describedby="current-theme-name" onClick={() => {
         setSearch('');
         setShade(themeShade(theme) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
         setError(false);
@@ -53,6 +53,10 @@ export function ThemePicker() {
         setOpen(true);
         searchInput.current?.focus();
       }}>
+      <span class="theme-preview-header">
+        <strong id="current-theme-name">{theme || 'System default'}</strong>
+        <span>Choose theme</span>
+      </span>
       <span class="theme-checkpoint-preview" aria-hidden="true">
         <span class="site-label">reddit.com</span>
         <strong>Why are you here?</strong>
@@ -61,10 +65,6 @@ export function ThemePicker() {
           <span>Go back</span>
           <span>Continue</span>
         </span>
-      </span>
-      <span class="theme-preview-caption">
-        <strong id="current-theme-name">{theme || 'System default'}</strong>
-        <span>Browse themes <span aria-hidden="true">↗</span></span>
       </span>
     </button>
     <dialog ref={dialog} class="theme-dialog" aria-label="Choose theme" onKeyDown={event => {
