@@ -73,16 +73,15 @@ export function ThemePicker() {
             setPreview(undefined);
             results.current?.scrollTo(0, 0);
           }} />
-        <select aria-label="Light or dark" value={shade} onChange={event => {
-          setShade(event.currentTarget.value);
-          setPreview(undefined);
-          results.current?.scrollTo(0, 0);
-          searchInput.current?.focus();
-        }}>
-          <option value="all">All themes</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
+        <div class="theme-shade-toggle" role="group" aria-label="Light or dark">
+          {([['all', 'All', 'All themes'], ['light', '☀️', 'Light themes'], ['dark', '🌙', 'Dark themes']] as const)
+            .map(([value, icon, label]) => <button key={value} type="button" aria-label={label}
+              aria-pressed={shade === value} title={label} onClick={() => {
+                setShade(value);
+                setPreview(undefined);
+                results.current?.scrollTo(0, 0);
+              }}>{icon}</button>)}
+        </div>
         <button class="quiet" onClick={() => dialog.current?.close()} aria-label="Close theme picker">Esc</button>
       </div>
       <ul ref={results} id="theme-results" class="theme-results" role="listbox" aria-label="Themes">

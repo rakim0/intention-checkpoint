@@ -65,11 +65,10 @@ try {
   const settingsTheme = settings.locator('html[data-terminal-theme]');
   const checkpointTheme = page.locator('html[data-terminal-theme]');
   const themeSearch = picker.getByRole('combobox', { name: 'Find a theme' });
-  const shade = picker.getByLabel('Light or dark');
   await themeSearch.fill('Dracula');
-  await shade.selectOption('light');
+  await picker.getByRole('button', { name: 'Light themes' }).click();
   await dracula.waitFor({ state: 'hidden' });
-  await shade.selectOption('dark');
+  await picker.getByRole('button', { name: 'Dark themes' }).click();
   await dracula.hover();
   await settingsTheme.waitFor({ state: 'attached' });
   assert.equal(await checkpointTheme.count(), 0);

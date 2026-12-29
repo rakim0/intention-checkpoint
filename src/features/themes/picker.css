@@ -27,15 +27,25 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
 }
 
 .theme-command-bar input { min-width: 0; }
-.theme-command-bar select {
-  max-width: 7rem;
-  padding: .35rem;
-  font: inherit;
-  font-size: .8rem;
-  color: inherit;
-  background: var(--surface);
+.theme-shade-toggle {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
+}
+.theme-command-bar .theme-shade-toggle button {
+  padding: .3rem .45rem;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font-size: .85rem;
+}
+.theme-command-bar .theme-shade-toggle button[aria-pressed=true] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--surface), var(--accent) 15%);
 }
 
 .theme-results {
