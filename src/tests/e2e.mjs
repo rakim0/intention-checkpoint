@@ -64,6 +64,8 @@ try {
   await dracula.waitFor({ state: 'hidden' });
   await shade.selectOption('dark');
   await dracula.waitFor();
+  assert.notEqual(await dracula.evaluate(button => getComputedStyle(button).backgroundColor),
+    await settings.getByRole('heading', { name: 'Appearance' }).evaluate(heading => getComputedStyle(heading.parentElement).backgroundColor));
   await dracula.hover();
   await settingsTheme.waitFor({ state: 'attached' });
   assert.equal(await checkpointTheme.count(), 0);

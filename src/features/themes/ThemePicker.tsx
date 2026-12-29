@@ -2,7 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import { saveTheme, themeColors, themeNames, themeShade, useTheme } from './theme';
 import './picker.css';
 
-const pageSize = 30;
+const pageSize = 12;
 
 export function ThemePicker() {
   const searchInput = useRef<HTMLInputElement>(null);
@@ -72,16 +72,15 @@ export function ThemePicker() {
     <ul ref={results} class="theme-results" aria-label="Themes" onMouseLeave={() => setPreview(undefined)}>
       {matching.slice(0, limit).map(name => {
         const palette = themeColors(name);
-        const swatches = palette
-          ? [...new Set(Object.values(palette))].map(hex => '#' + hex)
-          : ['var(--surface)', 'currentColor', 'var(--accent)'];
+        const chipColors = palette && {
+          '--chip-background': '#' + palette.background,
+          '--chip-foreground': '#' + palette.foreground,
+          '--chip-accent': '#' + palette.accent,
+        };
         return <li key={name}>
-          <button type="button" class="secondary theme-option" aria-pressed={name === theme}
+          <button type="button" class="theme-option" style={chipColors} aria-pressed={name === theme}
             onMouseEnter={() => setPreview(name)} onFocus={() => setPreview(name)}
             onBlur={() => setPreview(undefined)} onClick={() => void choose(name)}>
-            <span class="theme-swatches" aria-hidden="true">
-              {swatches.map(color => <span key={color} style={{ background: color }} />)}
-            </span>
             <span>{name || 'System default'}</span>
             {name === theme && <span aria-hidden="true" class="theme-selected">✓</span>}
           </button>
