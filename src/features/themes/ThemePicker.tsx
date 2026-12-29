@@ -74,13 +74,21 @@ export function ThemePicker() {
             results.current?.scrollTo(0, 0);
           }} />
         <div class="theme-shade-toggle" data-shade={shade} role="group" aria-label="Light or dark">
-          {([['light', '☀️', 'Light themes'], ['dark', '🌙', 'Dark themes']] as const)
-            .map(([value, icon, label]) => <button key={value} type="button" aria-label={label}
+          {([['light', 'Light themes'], ['dark', 'Dark themes']] as const)
+            .map(([value, label]) => <button key={value} type="button" aria-label={label}
               aria-pressed={shade === value} title={label} onClick={() => {
                 setShade(value);
                 setPreview(undefined);
                 results.current?.scrollTo(0, 0);
-              }}>{icon}</button>)}
+              }}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  {value === 'light' ? <>
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
+                  </> : <path d="M20.5 14A8.7 8.7 0 0 1 10 3.5 8.8 8.8 0 1 0 20.5 14Z" />}
+                </svg>
+              </button>)}
         </div>
         <button class="quiet" onClick={() => dialog.current?.close()} aria-label="Close theme picker">Esc</button>
       </div>
