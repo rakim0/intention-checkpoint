@@ -67,7 +67,14 @@ export function ThemePicker() {
         </span>
       </span>
     </button>
-    <dialog ref={dialog} class="theme-dialog" aria-label="Choose theme" onKeyDown={event => {
+    <dialog ref={dialog} class="theme-dialog" aria-label="Choose theme" onClick={event => {
+      const modal = event.currentTarget;
+      if (event.target !== modal) return;
+      const { left, right, top, bottom } = modal.getBoundingClientRect();
+      if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
+        modal.close();
+      }
+    }} onKeyDown={event => {
       if (event.key === 'Escape') {
         event.preventDefault();
         dialog.current?.close();

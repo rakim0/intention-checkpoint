@@ -72,9 +72,12 @@ try {
   await dracula.hover();
   await settingsTheme.waitFor({ state: 'attached' });
   assert.equal(await checkpointTheme.count(), 0);
-  await themeSearch.press('Escape');
+  await settings.mouse.click(8, 8);
   await picker.waitFor({ state: 'hidden' });
   await settingsTheme.waitFor({ state: 'detached' });
+  await settings.getByRole('button', { name: 'Choose theme' }).click();
+  await themeSearch.press('Escape');
+  await picker.waitFor({ state: 'hidden' });
   await settings.getByRole('button', { name: 'Choose theme' }).click();
   await picker.getByRole('button', { name: 'Dark themes' }).click();
   await themeSearch.fill('Dracula');
