@@ -44,8 +44,8 @@ export function ThemePicker() {
   }
 
   return <section class="panel appearance">
-    <div class="heading">
-      <div><h2>Appearance</h2><p class="muted">{theme || 'System default'}</p></div>
+    <div class="heading appearance-row">
+      <div><h2>Theme</h2><p class="muted">{theme || 'System default'}</p></div>
       <button class="secondary" onClick={() => {
         setSearch('');
         setShade(themeShade(theme) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));

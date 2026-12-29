@@ -91,7 +91,7 @@ function App() {
   return <main class="settings">
     <header class="brand"><span class="brand-mark" aria-hidden="true">II</span> Intention Checkpoint</header>
     <div class="settings-tabs" role="tablist" aria-label="Settings">
-      {tabs.map(([id, title], index) => <button key={id} type="button" role="tab"
+      {tabs.map(([id, title], index) => <button key={id} type="button" class="quiet" role="tab"
         id={id + '-tab'} aria-controls={id + '-panel'} aria-selected={activeTab === id}
         tabIndex={activeTab === id ? 0 : -1} onClick={() => setActiveTab(id)}
         onKeyDown={event => {
