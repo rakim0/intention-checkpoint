@@ -104,7 +104,7 @@ function App() {
     {notice && <div class="notice" role="status">{notice}</div>}
     {data && <div class="save-bar"><span class="hint">{dirty ? 'Unsaved changes' : 'All changes saved'}</span><button class="secondary" disabled={!dirty || busy} onClick={() => { setDrafts(data.rules.map(toDraft)); setDirty(false); setError(''); }}>Discard</button><button disabled={!dirty || busy} onClick={() => void save()}>Save changes</button></div>}
     <section class="log-section">
-      <h2>Intention logs</h2><p class="muted">{data?.logs.length ?? 0} recorded intentions · stored on this browser</p>
+      <h2>Intention logs</h2>
       <div class="panel">
         <div class="field-grid"><div><label for="start">From (optional)</label><input id="start" type="date" value={start} onInput={e => setStart(e.currentTarget.value)}/></div><div><label for="end">To (optional)</label><input id="end" type="date" value={end} onInput={e => setEnd(e.currentTarget.value)}/></div></div>
         {invalidDateRange && <p class="error">Start date must be before or on the end date.</p>}

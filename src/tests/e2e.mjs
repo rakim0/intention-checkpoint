@@ -71,10 +71,12 @@ try {
   await beta.getByLabel('Your intention').fill('changed mind');
   await beta.getByRole('button', { name: 'Go back' }).click();
   await beta.waitForURL('about:blank');
-  await settings.getByText('2 recorded intentions', { exact: false }).waitFor();
+  const metrics = settings.locator('.intention-metrics');
+  await metrics.getByText('Went back').locator('..').getByText('1', { exact: true }).waitFor();
+  await metrics.getByText('Proceeded').locator('..').getByText('1', { exact: true }).waitFor();
   const history = settings.getByRole('list', { name: 'Recorded intentions' });
-  await history.getByRole('listitem').filter({ hasText: 'Continued' }).getByText('two words').waitFor();
-  await history.getByRole('listitem').filter({ hasText: 'Abandoned' }).getByText('changed mind').waitFor();
+  await history.getByText('two words').waitFor();
+  assert.equal(await history.getByRole('listitem').count(), 1);
   const free = await context.newPage();
   await free.goto('http://free.test:' + port + '/');
   await free.getByText('Destination loaded').waitFor();

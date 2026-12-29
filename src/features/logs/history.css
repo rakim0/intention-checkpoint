@@ -26,3 +26,16 @@ ul.intention-history {
   margin-top: 0.35rem;
   white-space: pre-wrap;
 }
+
+.intention-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 1rem 0 0;
+  padding: .8rem 1rem;
+}
+
+.intention-metrics dt { color: var(--muted); }
+.intention-metrics dd { margin: 0; font-size: 1.25rem; font-weight: 650; }
