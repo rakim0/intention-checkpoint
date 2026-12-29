@@ -24,3 +24,15 @@ label,legend{display:block;font-weight:550;font-size:.9rem;margin:.9rem 0 .35rem
   color: var(--theme-background);
   background: var(--accent);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root,
+  .panel,
+  .brand-mark,
+  input:not([type=radio]),
+  textarea,
+  select,
+  button:not(.theme-option) {
+    transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
+  }
+}

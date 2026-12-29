@@ -80,6 +80,10 @@ try {
   assert.equal(await themeSearch.evaluate(input => input === document.activeElement), true);
   await themeSearch.press('ArrowDown');
   assert.equal(await dracula.evaluate(button => button === document.activeElement), true);
+  await settings.emulateMedia({ reducedMotion: 'no-preference' });
+  assert.equal(await settings.locator('html').evaluate(root => getComputedStyle(root).transitionDuration), '0.16s, 0.16s, 0.16s');
+  await settings.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await settings.locator('html').evaluate(root => getComputedStyle(root).transitionDuration), '0s');
   await dracula.press('Enter');
   await checkpointTheme.waitFor({ state: 'attached' });
   await settings.reload();
