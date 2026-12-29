@@ -15,7 +15,14 @@ const toDraft = (rule: Rule): Draft => ({ ...rule, domains: rule.domains.join('\
 const newDraft = (): Draft => ({ id: crypto.randomUUID(), name: '', domains: '', minWords: '5', durationMinutes: '5', interruptOnExpiry: true });
 const toRule = (draft: Draft): Rule => ({ ...draft, domains: draft.domains.split(/\n/).map(v => v.trim()).filter(Boolean), minWords: Number(draft.minWords), durationMinutes: Number(draft.durationMinutes) });
 
+const tabs = [
+  ['rules', 'Browsing rules'],
+  ['logs', 'Intention logs'],
+  ['appearance', 'Appearance'],
+] as const;
+
 function App() {
+  const [activeTab, setActiveTab] = useState<(typeof tabs)[number][0]>('rules');
   const [data, setData] = useState<Settings>();
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [error, setError] = useState('');
@@ -83,32 +90,53 @@ function App() {
 
   return <main class="settings">
     <header class="brand"><span class="brand-mark" aria-hidden="true">II</span> Intention Checkpoint</header>
-    <div class="heading"><div><h1>Browsing rules</h1><p class="muted">Choose where you want to pause before browsing.</p></div>
-      <button onClick={add} disabled={!data || busy}>+ Add group</button></div>
-    {!data && <p class="muted">Loading settings…</p>}
-    {data && drafts.length === 0 && <section class="panel empty"><h2>No rules yet</h2><p class="muted">Add a group to monitor websites like Reddit or YouTube.</p><button onClick={add}>Add your first group</button></section>}
-    <div class="groups">
-      {drafts.map((draft, index) => <section class="panel rule" key={draft.id}>
-        <div class="heading"><h2>{draft.name.trim() || 'New group'}</h2><button class="quiet danger" disabled={busy} onClick={() => remove(draft.id)}>Remove</button></div>
-        <label for={'name-' + index}>Group name</label>
-        <input id={'name-' + index} value={draft.name} onInput={e => change(draft.id, { name: e.currentTarget.value })} placeholder="Social media" disabled={busy} />
-        <label for={'domains-' + index}>Domains</label>
-        <textarea id={'domains-' + index} value={draft.domains} rows={3} onInput={e => change(draft.id, { domains: e.currentTarget.value })} placeholder={'reddit.com\nx.com'} disabled={busy}/>
-        <p class="hint">One domain per line. Subdomains are included automatically.</p>
-        <div class="field-grid">
-          <div><label for={'words-' + index}>Minimum words</label><input id={'words-' + index} type="number" min="1" step="1" value={draft.minWords} onInput={e => change(draft.id, { minWords: e.currentTarget.value })} disabled={busy}/></div>
-          <div><label for={'duration-' + index}>Access duration (minutes)</label><input id={'duration-' + index} type="number" min="1" step="1" value={draft.durationMinutes} onInput={e => change(draft.id, { durationMinutes: e.currentTarget.value })} disabled={busy}/></div>
-        </div>
-        <fieldset><legend>When access expires</legend>
-          <label class="radio"><input type="radio" name={'expiry-' + draft.id} checked={draft.interruptOnExpiry} onChange={() => change(draft.id, { interruptOnExpiry: true })} disabled={busy}/> Interrupt open tabs</label>
-          <label class="radio"><input type="radio" name={'expiry-' + draft.id} checked={!draft.interruptOnExpiry} onChange={() => change(draft.id, { interruptOnExpiry: false })} disabled={busy}/> Prompt on the next visit</label>
-        </fieldset>
-      </section>)}
+    <div class="settings-tabs" role="tablist" aria-label="Settings">
+      {tabs.map(([id, title], index) => <button key={id} type="button" role="tab"
+        id={id + '-tab'} aria-controls={id + '-panel'} aria-selected={activeTab === id}
+        tabIndex={activeTab === id ? 0 : -1} onClick={() => setActiveTab(id)}
+        onKeyDown={event => {
+          const last = tabs.length - 1;
+          const next = {
+            ArrowLeft: (index + last) % tabs.length,
+            ArrowRight: (index + 1) % tabs.length,
+            Home: 0,
+            End: last,
+          }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          const [nextId] = tabs[next];
+          setActiveTab(nextId);
+          document.getElementById(nextId + '-tab')?.focus();
+        }}>{title}</button>)}
     </div>
     {error && <p class="error" role="alert">{error}</p>}
-    {notice && <div class="notice" role="status">{notice}</div>}
-    {data && <div class="save-bar"><span class="hint">{dirty ? 'Unsaved changes' : 'All changes saved'}</span><button class="secondary" disabled={!dirty || busy} onClick={() => { setDrafts(data.rules.map(toDraft)); setDirty(false); setError(''); }}>Discard</button><button disabled={!dirty || busy} onClick={() => void save()}>Save changes</button></div>}
-    <section class="log-section">
+    <section id="rules-panel" role="tabpanel" aria-labelledby="rules-tab" hidden={activeTab !== 'rules'}>
+      <div class="heading"><div><h1>Browsing rules</h1><p class="muted">Choose where you want to pause before browsing.</p></div>
+        <button onClick={add} disabled={!data || busy}>+ Add group</button></div>
+      {!data && <p class="muted">Loading settings…</p>}
+      {data && drafts.length === 0 && <section class="panel empty"><h2>No rules yet</h2><p class="muted">Add a group to monitor websites like Reddit or YouTube.</p><button onClick={add}>Add your first group</button></section>}
+      <div class="groups">
+        {drafts.map((draft, index) => <section class="panel rule" key={draft.id}>
+          <div class="heading"><h2>{draft.name.trim() || 'New group'}</h2><button class="quiet danger" disabled={busy} onClick={() => remove(draft.id)}>Remove</button></div>
+          <label for={'name-' + index}>Group name</label>
+          <input id={'name-' + index} value={draft.name} onInput={e => change(draft.id, { name: e.currentTarget.value })} placeholder="Social media" disabled={busy} />
+          <label for={'domains-' + index}>Domains</label>
+          <textarea id={'domains-' + index} value={draft.domains} rows={3} onInput={e => change(draft.id, { domains: e.currentTarget.value })} placeholder={'reddit.com\nx.com'} disabled={busy}/>
+          <p class="hint">One domain per line. Subdomains are included automatically.</p>
+          <div class="field-grid">
+            <div><label for={'words-' + index}>Minimum words</label><input id={'words-' + index} type="number" min="1" step="1" value={draft.minWords} onInput={e => change(draft.id, { minWords: e.currentTarget.value })} disabled={busy}/></div>
+            <div><label for={'duration-' + index}>Access duration (minutes)</label><input id={'duration-' + index} type="number" min="1" step="1" value={draft.durationMinutes} onInput={e => change(draft.id, { durationMinutes: e.currentTarget.value })} disabled={busy}/></div>
+          </div>
+          <fieldset><legend>When access expires</legend>
+            <label class="radio"><input type="radio" name={'expiry-' + draft.id} checked={draft.interruptOnExpiry} onChange={() => change(draft.id, { interruptOnExpiry: true })} disabled={busy}/> Interrupt open tabs</label>
+            <label class="radio"><input type="radio" name={'expiry-' + draft.id} checked={!draft.interruptOnExpiry} onChange={() => change(draft.id, { interruptOnExpiry: false })} disabled={busy}/> Prompt on the next visit</label>
+          </fieldset>
+        </section>)}
+      </div>
+      {notice && <div class="notice" role="status">{notice}</div>}
+      {data && <div class="save-bar"><span class="hint">{dirty ? 'Unsaved changes' : 'All changes saved'}</span><button class="secondary" disabled={!dirty || busy} onClick={() => { setDrafts(data.rules.map(toDraft)); setDirty(false); setError(''); }}>Discard</button><button disabled={!dirty || busy} onClick={() => void save()}>Save changes</button></div>}
+    </section>
+    <section id="logs-panel" role="tabpanel" aria-labelledby="logs-tab" hidden={activeTab !== 'logs'} class="log-section">
       <h2>Intention logs</h2>
       <div class="panel">
         <div class="field-grid"><div><label for="start">From (optional)</label><input id="start" type="date" value={start} onInput={e => setStart(e.currentTarget.value)}/></div><div><label for="end">To (optional)</label><input id="end" type="date" value={end} onInput={e => setEnd(e.currentTarget.value)}/></div></div>
@@ -119,7 +147,9 @@ function App() {
         {data && !invalidDateRange && <IntentionHistory logs={filterLogs(data.logs, start, end)} />}
       </div>
     </section>
-    <ThemePicker />
+    <section id="appearance-panel" role="tabpanel" aria-labelledby="appearance-tab" hidden={activeTab !== 'appearance'}>
+      <ThemePicker />
+    </section>
   </main>;
 }
 render(<App />, document.getElementById('app')!);

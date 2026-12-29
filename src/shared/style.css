@@ -36,3 +36,28 @@ label,legend{display:block;font-weight:550;font-size:.9rem;margin:.9rem 0 .35rem
     transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
   }
 }
+
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .8rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.5rem;
+}
+
+.settings .settings-tabs button[role=tab] {
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: .55rem .45rem;
+}
+
+.settings .settings-tabs button[aria-selected=true] {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+}
+
+.settings [role=tabpanel] > .appearance,
+.settings .log-section[role=tabpanel] { margin-top: 0; }

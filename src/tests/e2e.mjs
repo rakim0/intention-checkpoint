@@ -55,6 +55,9 @@ try {
   await page.goto(target).catch(() => {});
   await page.getByRole('heading', { name: 'Why are you here?' }).waitFor({ timeout: 8000 });
   assert.equal(requested.some(r => r.host?.startsWith('alpha.test:')), false, 'destination must not receive a request before the checkpoint');
+  const appearanceTab = settings.getByRole('tab', { name: 'Appearance' });
+  await settings.getByRole('tab', { name: 'Browsing rules' }).press('End');
+  assert.equal(await appearanceTab.getAttribute('aria-selected'), 'true');
   await settings.getByRole('button', { name: 'Choose theme' }).click();
   const picker = settings.getByRole('dialog', { name: 'Choose theme' });
   await picker.waitFor();
@@ -86,6 +89,7 @@ try {
   await picker.waitFor({ state: 'hidden' });
   await checkpointTheme.waitFor({ state: 'attached' });
   await settings.reload();
+  await appearanceTab.click();
   await settingsTheme.waitFor({ state: 'attached' });
   await settings.getByRole('button', { name: 'Choose theme' }).click();
   await picker.getByRole('option', { name: 'System default', exact: true }).click();
@@ -108,6 +112,7 @@ try {
   await beta.getByLabel('Your intention').fill('changed mind');
   await beta.getByRole('button', { name: 'Go back' }).click();
   await beta.waitForURL('about:blank');
+  await settings.getByRole('tab', { name: 'Intention logs' }).click();
   const metrics = settings.locator('.intention-metrics');
   await metrics.getByText('Went back').locator('..').getByText('1', { exact: true }).waitFor();
   await metrics.getByText('Proceeded').locator('..').getByText('1', { exact: true }).waitFor();
@@ -136,6 +141,7 @@ try {
   const gammaGrantedAt = Date.now();
 
   // Editing the first group's one-minute grant must not extend its current session.
+  await settings.getByRole('tab', { name: 'Browsing rules' }).click();
   await settings.locator('.rule').first().getByLabel('Access duration (minutes)').fill('5');
   await settings.getByRole('button', { name: 'Save changes' }).click();
   await settings.getByText('Existing sessions', { exact: false }).waitFor();
