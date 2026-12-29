@@ -28,40 +28,24 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
 
 .theme-command-bar input { min-width: 0; }
 .theme-shade-toggle {
-  position: relative;
-  isolation: isolate;
-  display: inline-grid;
-  grid-template-columns: repeat(2, 2rem);
+  display: inline-flex;
+  gap: 2px;
   flex: none;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surface);
 }
-.theme-shade-toggle::before {
-  content: "";
-  position: absolute;
-  inset: 3px auto 3px 3px;
-  width: 2rem;
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--surface), var(--accent) 20%);
-  z-index: -1;
-}
-.theme-shade-toggle[data-shade=dark]::before { transform: translateX(100%); }
 .theme-command-bar .theme-shade-toggle button {
   display: grid;
   place-items: center;
-  min-height: 1.85rem;
+  width: 2rem;
+  min-height: 2rem;
   padding: 0;
   border: 0;
-  border-radius: 6px;
-  background: transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   color: inherit;
-  font-size: .9rem;
+  background: transparent;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .theme-shade-toggle::before { transition: transform 160ms ease-out; }
+.theme-command-bar .theme-shade-toggle button[aria-pressed=true] {
+  border-bottom-color: currentColor;
 }
 
 .theme-results {
