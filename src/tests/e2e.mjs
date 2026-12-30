@@ -91,6 +91,11 @@ try {
       await button.click();
       const editor = settings.locator('#rule-' + id + '-editor');
       assert.deepEqual(await editor.boundingBox(), before);
+      assert.ok(await editor.evaluate(input => input === document.activeElement));
+      await settings.keyboard.type('42');
+      assert.equal(await editor.inputValue(), '42');
+      const save = await settings.locator('.value-actions button').first().boundingBox();
+      assert.ok(Math.abs(save.y + save.height / 2 - before.y - before.height / 2) < 1);
       assert.deepEqual(await positions(), initial);
       await settings.getByRole('button', { name: 'Cancel', exact: true }).click();
     }

@@ -35,6 +35,11 @@ const toRule = (draft: Draft): Rule => ({
 });
 
 type Props = { rules: Rule[]; onSaved: (settings: Settings) => void };
+function focusValue(input: HTMLInputElement | null) {
+  input?.focus();
+  input?.select();
+}
+
 export function RulesSettings({ rules: initialRules, onSaved }: Props) {
   const [snapshot, setSnapshot] = useState<Rule[]>();
   const [search, setSearch] = useState('');
@@ -255,9 +260,8 @@ export function RulesSettings({ rules: initialRules, onSaved }: Props) {
                               value={editingValue.value}
                               onInput={(e) => setInline({ ...editingValue, value: e.currentTarget.value })}
                               onKeyDown={editorKey}
-                              onFocus={(e) => e.currentTarget.select()}
+                              ref={focusValue}
                               disabled={busy}
-                              autoFocus
                             />
                           )}
                         </div>
