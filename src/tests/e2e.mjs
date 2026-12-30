@@ -36,41 +36,105 @@ try {
   assert.match(popupPath, /(?:^|\/)popup\.html$/);
   const launcher = await context.newPage();
   await launcher.goto(new URL(popupPath, base + '/').href);
-  for (const label of ['Browsing rules', 'Intention logs', 'Appearance']) {
+  for (const [label, tab] of [['Browsing rules', 'Rules'], ['Intention logs', 'History'], ['Appearance', 'Appearance']]) {
     const [destination] = await Promise.all([
       context.waitForEvent('page'),
       launcher.getByRole('link', { name: label }).click(),
     ]);
-    await destination.getByRole('tabpanel', { name: label }).waitFor();
-    assert.equal(await destination.getByRole('tab', { name: label }).getAttribute('aria-selected'), 'true');
+    await destination.getByRole('tabpanel', { name: tab }).waitFor();
+    assert.equal(await destination.getByRole('tab', { name: tab }).getAttribute('aria-selected'), 'true');
     await destination.close();
   }
   await launcher.close();
   await settings.goto(base + '/options.html');
-  await settings.getByText('Add your first group').click();
-  await settings.getByLabel('Group name').fill('Test group');
-  await settings.getByLabel('Domains').fill('alpha.test\nbeta.test');
-  await settings.getByLabel('Minimum words').fill('2');
-  await settings.getByLabel('Access duration (minutes)').fill('1');
-  await settings.getByRole('button', { name: 'Save changes' }).click();
-  await settings.getByText('Settings saved.', { exact: false }).waitFor();
-  // A second group uses a different expiry mode.
-  await settings.getByRole('button', { name: 'Add group' }).click();
-  const second = settings.locator('.rule').last();
-  await second.getByLabel('Group name').fill('Next visit');
-  await second.getByLabel('Domains').fill('gamma.test');
-  await second.getByLabel('Minimum words').fill('2');
-  await second.getByLabel('Access duration (minutes)').fill('1');
-  await second.getByLabel('Prompt on the next visit').check();
-  await settings.getByRole('button', { name: 'Save changes' }).click();
-  await settings.getByText('Settings saved.', { exact: false }).waitFor();
+  async function createGroup(name, domains, words, minutes, interrupt) {
+    await settings.getByRole('button', { name: /Add group/ }).click();
+    await settings.locator('#group-name').fill(name);
+    await settings.locator('#group-domains').fill(domains);
+    await settings.locator('#group-min-words').fill(String(words));
+    await settings.locator('#group-minutes').fill(String(minutes));
+    if (!interrupt) await settings.locator('#group-expiry').selectOption({ index: 1 });
+    await settings.getByRole('button', { name: 'Create group' }).click();
+    await settings.getByRole('button', { name: 'Edit ' + name, exact: true }).waitFor();
+  }
+
+  await createGroup('Social', 'alpha.test, beta.test', 2, 1, true);
+  await createGroup('Videos', 'gamma.test', 2, 120, false);
+  const search = settings.locator('#rule-search');
+  await search.fill('beta.test');
+  assert.equal(await settings.locator('.rule-row').count(), 1);
+  await search.clear();
+
+  // The approved layout aligns each control column across unequal durations.
+  for (const width of [940, 390]) {
+    await settings.setViewportSize({ width, height: 750 });
+    for (const prefix of ['Edit minimum words for ', 'Edit access duration for ', 'Edit ']) {
+      const bounds = [];
+      for (const group of ['Social', 'Videos']) {
+        const button = settings.getByRole('button', { name: prefix + group, exact: true });
+        const { x, width } = await button.boundingBox();
+        bounds.push([x, width]);
+      }
+      assert.deepEqual(bounds[0], bounds[1], prefix + 'columns must line up');
+    }
+    assert.ok(await settings.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await settings.setViewportSize({ width: 940, height: 750 });
+
+  const wordsButton = settings.getByRole('button', { name: 'Edit minimum words for Social' });
+  await wordsButton.click();
+  const wordsInput = settings.locator('#rule-words-editor');
+  await wordsInput.fill('12');
+  await wordsInput.press('Escape');
+  assert.equal(await wordsButton.innerText(), '2 words');
+  await wordsButton.click();
+  await wordsInput.fill('0');
+  await wordsInput.press('Enter');
+  await settings.getByText(/positive whole number/).waitFor({ timeout: 3000 });
+  await wordsInput.fill('12');
+  await wordsInput.press('Enter');
+  await wordsInput.waitFor({ state: 'hidden' });
+  assert.equal(await wordsButton.innerText(), '12 words');
+  await settings.getByRole('button', { name: 'Undo' }).click();
+  await settings.getByText('Change undone.').waitFor();
+  assert.equal(await wordsButton.innerText(), '2 words');
+
+  const editVideos = settings.getByRole('button', { name: 'Edit Videos', exact: true });
+  await editVideos.click();
+  await settings.getByRole('button', { name: 'Remove group' }).click();
+  await settings.getByText(/Group removed/).waitFor();
+  assert.equal(await editVideos.count(), 0);
+  await settings.getByRole('button', { name: 'Undo' }).click();
+  await editVideos.waitFor();
+
+  async function setMinutes(group, value) {
+    const button = settings.getByRole('button', { name: 'Edit access duration for ' + group });
+    await button.click();
+    const minutes = settings.locator('#rule-minutes-editor');
+    await minutes.fill(String(value));
+    await minutes.press('Enter');
+    await minutes.waitFor({ state: 'hidden' });
+    assert.equal(await button.innerText(), value + ' min');
+  }
+
+  const other = await context.newPage();
+  await other.goto(base + '/options.html#rules');
+  await other.getByRole('button', { name: 'Edit Videos', exact: true }).click();
+  await other.locator('#group-name').fill('Stale name');
+  await setMinutes('Videos', 1);
+  await other.getByRole('button', { name: 'Save group' }).click();
+  await other.getByText(/rules changed in another tab/i).waitFor({ timeout: 5000 });
+  await other.close();
+  await settings.getByRole('button', { name: 'Undo' }).click();
+  await settings.getByText('120 min', { exact: true }).waitFor();
+  await setMinutes('Videos', 1);
   const page = await context.newPage();
   const target = 'http://alpha.test:' + port + '/path?query=a%20b&other=x#fragment';
   await page.goto(target).catch(() => {});
   await page.getByRole('heading', { name: 'Why are you here?' }).waitFor({ timeout: 8000 });
   assert.equal(requested.some(r => r.host?.startsWith('alpha.test:')), false, 'destination must not receive a request before the checkpoint');
   const appearanceTab = settings.getByRole('tab', { name: 'Appearance' });
-  await settings.getByRole('tab', { name: 'Browsing rules' }).press('End');
+  await settings.getByRole('tab', { name: 'Rules' }).press('End');
   assert.equal(await appearanceTab.getAttribute('aria-selected'), 'true');
   await settings.getByRole('button', { name: 'Choose theme' }).click();
   const picker = settings.getByRole('dialog', { name: 'Choose theme' });
@@ -129,7 +193,7 @@ try {
   await beta.getByLabel('Your intention').fill('changed mind');
   await beta.getByRole('button', { name: 'Go back' }).click();
   await beta.waitForURL('about:blank');
-  await settings.getByRole('tab', { name: 'Intention logs' }).click();
+  await settings.getByRole('tab', { name: 'History' }).click();
   const metrics = settings.locator('.intention-metrics');
   await metrics.getByText('Went back').locator('..').getByText('1', { exact: true }).waitFor();
   await metrics.getByText('Proceeded').locator('..').getByText('1', { exact: true }).waitFor();
@@ -158,10 +222,9 @@ try {
   const gammaGrantedAt = Date.now();
 
   // Editing the first group's one-minute grant must not extend its current session.
-  await settings.getByRole('tab', { name: 'Browsing rules' }).click();
-  await settings.locator('.rule').first().getByLabel('Access duration (minutes)').fill('5');
-  await settings.getByRole('button', { name: 'Save changes' }).click();
-  await settings.getByText('Existing sessions', { exact: false }).waitFor();
+  await settings.getByRole('tab', { name: 'Rules' }).click();
+  await setMinutes('Social', 5);
+  await settings.getByText(/existing sessions/i).waitFor();
   assert.equal(await page.getByText('Destination loaded').isVisible(), true);
 
   // The real browser alarm must interrupt the open alpha tab without a reload.

@@ -1,0 +1,54 @@
+.settings {
+  width: min(100%, 740px);
+  margin: 1.5rem auto;
+  padding: 1.2rem 1.35rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.settings-header {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: .85rem;
+  border-bottom: 1px solid var(--line);
+}
+.settings .brand { margin: 0; font-size: .88rem; }
+.settings .brand-mark {
+  width: 27px;
+  height: 27px;
+  border-radius: 7px;
+  font-size: 16px;
+  letter-spacing: -.06em;
+  padding: 0;
+}
+.settings-tabs { display: flex; gap: .18rem; align-items: center; }
+.settings .settings-tabs [role=tab] {
+  padding: .38rem .72rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 500;
+}
+.settings .settings-tabs [role=tab][aria-selected=true] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 12%, var(--line));
+  color: inherit;
+}
+.settings .settings-tabs [role=tab]:hover { color: inherit; }
+.settings [role=tabpanel] { padding: 1.4rem 0 0; }
+.settings .rules-panel { padding-top: 1.2rem; }
+.settings .log-section { margin-top: 0; }
+.settings .log-section .panel { margin-top: .9rem; }
+.settings .log-section h2 { font-size: 1rem; font-weight: 620; }
+.settings .appearance { border: 0; padding: 0; margin-top: 0; }
+@media(max-width:580px) {
+  .settings { margin: 0 auto; padding: 1rem .9rem; border-inline: 0; border-radius: 0; }
+  .settings-header { align-items: flex-start; flex-direction: column; gap: .6rem; }
+  .settings-tabs { width: 100%; }
+  .settings .settings-tabs [role=tab] { flex: 1; padding-inline: .35rem; }
+}

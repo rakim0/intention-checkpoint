@@ -8,9 +8,9 @@ A local-first Chrome extension that asks you why you're opening a site you choos
 
 ![The checkpoint asking why you're opening a site, with a word count and Go back and Continue buttons](docs/screenshots/checkpoint.png)
 
-**Browsing rule** · Set which sites to monitor, how many words to require, and what happens when access expires.
+**Rules** · Search by site or group. Select a word count or duration to change it, or use **Edit** for the full rule.
 
-![A browsing rule with domain, minimum word count, access duration, and expiry controls](docs/screenshots/rule.png)
+![Rules with aligned word counts and access durations, plus expiry behavior for each group](docs/screenshots/rule.png)
 
 **Intention history** · Read past intentions, filter by date, and export them as JSON.
 
@@ -30,7 +30,7 @@ A local-first Chrome extension that asks you why you're opening a site you choos
 2. Open `chrome://extensions`, then enable **Developer mode**.
 3. Choose **Load unpacked** and select this project's `.output/chrome-mv3` directory.
 4. Click the extension's toolbar icon and choose **Browsing rules** from the popup.
-5. Add a rule group, enter one domain per line, choose your minimum words and access duration, and save.
+5. Select **Add group**, enter the sites and limits, then select **Create group**.
 
 No monitored domains are configured by default. No accounts or backend are required. To update the extension after rebuilding, click its Reload button on the Extensions page.
 

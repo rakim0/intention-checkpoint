@@ -1,5 +1,5 @@
 export const settingsTabs = [
-  ['rules', 'Browsing rules'],
-  ['logs', 'Intention logs'],
-  ['appearance', 'Appearance'],
+  ['rules', 'Browsing rules', 'Rules'],
+  ['logs', 'Intention logs', 'History'],
+  ['appearance', 'Appearance', 'Appearance'],
 ] as const;

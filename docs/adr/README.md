@@ -21,7 +21,8 @@ References: [Architectural Decision Records](https://adr.github.io/).
 | [0011](0011-abandoned-intentions.md) | Record partial text on explicit abandonment | Accepted |
 | [0012](0012-navigation-enforcement.md) | Declarative redirects and session grants | Proposed |
 | [0013](0013-testing-strategy.md) | Core unit tests and browser E2E only | Accepted |
-| [0014](0014-settings-navigation-and-themes.md) | Use tabbed settings and a theme command palette | Accepted |
+| [0014](0014-settings-navigation-and-themes.md) | Use tabbed settings and a theme command palette | Partially superseded by 0015 |
+| [0015](0015-compact-rules.md) | Review rules in a compact list and save one group at a time | Accepted |
 
 ## Maintenance
 

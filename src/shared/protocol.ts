@@ -6,7 +6,7 @@ import type { Session } from '../features/sessions/sessions';
 
 export type Request =
   | { type: 'settings:get' }
-  | { type: 'settings:save'; rules: Rule[] }
+  | { type: 'settings:save'; rules: Rule[]; expectedRules: Rule[] }
   | { type: 'logs:clear' }
   | { type: 'checkpoint:get'; target: string }
   | { type: 'checkpoint:continue'; target: string; intention: string }

@@ -121,6 +121,10 @@ export default defineBackground(() => {
     if (message.type === 'settings:get' || message.type === 'settings:save' || message.type === 'logs:clear') {
       if (!sender.url?.startsWith(settingsUrl)) throw new Error('Settings page required.');
       if (message.type === 'settings:save') {
+        // A second Settings tab may have saved while this editor was open.
+        if (JSON.stringify(message.expectedRules) !== JSON.stringify(state.rules)) {
+          throw new Error('Rules changed in another tab. Reopen the editor to use the latest settings.');
+        }
         const previous = state;
         state = withRules(state, message.rules);
         try { await syncNetwork(); await persist(); }

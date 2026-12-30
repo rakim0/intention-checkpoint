@@ -1,6 +1,6 @@
 # ADR 0014: Use tabbed settings and a theme command palette
 
-- Status: Accepted
+- Status: Accepted. [ADR 0015](0015-compact-rules.md) supersedes the folder-style navigation decision.
 - Date: 2026-12-29
 
 ## Context
