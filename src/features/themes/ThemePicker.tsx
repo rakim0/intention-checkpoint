@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { saveTheme, themeColors, themeNames, themeShade, useTheme } from './theme';
 import './picker.css';
 
@@ -17,6 +17,20 @@ export function ThemePicker() {
     (name || 'System default').toLowerCase().includes(query) &&
     (!name || themeShade(name) === shade));
   const active = preview === undefined ? -1 : matching.indexOf(preview);
+
+  useEffect(() => {
+    if (!open) return;
+    function focusSearch(event: KeyboardEvent) {
+      const input = searchInput.current;
+      if (!dialog.current?.open || !input || event.target === input || event.defaultPrevented ||
+          event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
+          event.key.length !== 1 || event.key === ' ') return;
+      // Let the browser insert the original keystroke, including Shift and accents.
+      input.focus();
+    }
+    document.addEventListener('keydown', focusSearch);
+    return () => document.removeEventListener('keydown', focusSearch);
+  }, [open]);
 
   async function choose(name: string) {
     setError(false);

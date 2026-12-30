@@ -163,7 +163,9 @@ try {
   await picker.waitFor({ state: 'hidden' });
   await settings.getByRole('button', { name: 'Choose theme' }).click();
   await picker.getByRole('button', { name: 'Dark themes' }).click();
-  await themeSearch.fill('Dracula');
+  await settings.keyboard.type('Dracula');
+  assert.equal(await themeSearch.inputValue(), 'Dracula');
+  assert.equal(await themeSearch.evaluate(input => input === document.activeElement), true);
   await themeSearch.press('ArrowDown');
   assert.equal(await dracula.getAttribute('aria-selected'), 'true');
   assert.equal(await themeSearch.evaluate(input => input === document.activeElement), true);
