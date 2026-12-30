@@ -6,23 +6,36 @@ A local-first Chrome extension that asks you why you're opening a site you choos
 
 **Checkpoint** · Enter a short intention before opening a monitored site.
 
-![The checkpoint asking why you're opening a site, with a word count and Go back and Continue buttons](docs/screenshots/checkpoint.png)
+<img src="docs/screenshots/checkpoint.png" width="776" alt="The checkpoint asking why you're opening a site, with a word count and Go back and Continue buttons">
+
+**Toolbar popup** · Open Rules, History, or Appearance directly from the extension icon.
+
+<img src="docs/screenshots/popup.png" width="240" alt="Compact toolbar menu with links to Rules, History, and Appearance">
 
 **Rules** · Search by site or group. Select a word count or duration to change it, or use **Edit** for the full rule.
 
-![Rules with aligned word counts and access durations, plus expiry behavior for each group](docs/screenshots/rule.png)
+<img src="docs/screenshots/rule.png" width="776" alt="Rules with aligned word counts and access durations, plus expiry behavior for each group">
 
-**Intention history** · Read past intentions, filter by date, and export them as JSON.
+<details>
+<summary>See how to change a duration inline</summary>
 
-![Intention logs showing date filters, Went back and Proceeded counts, and two saved intentions](docs/screenshots/history.png)
+Select the duration, enter the new limit, and press **Enter** to save or **Escape** to cancel.
+
+<img src="docs/screenshots/quick-edit.png" width="776" alt="Changing the Videos limit from 30 to 45 minutes without leaving the rules list">
+
+</details>
+
+**History** · Read past intentions, filter by date, and export them as JSON.
+
+<img src="docs/screenshots/history.png" width="776" alt="Intention logs showing date filters, Went back and Proceeded counts, and two saved intentions">
 
 **Appearance** · See a sample checkpoint in your current theme. Select the preview card to choose a theme.
 
-![Appearance tab showing the Dracula theme and a clickable checkpoint preview](docs/screenshots/appearance.png)
+<img src="docs/screenshots/appearance.png" width="776" alt="Appearance tab showing the Dracula theme and a clickable checkpoint preview">
 
 **Theme picker** · Search the catalog, switch between light and dark themes, and preview with the arrow keys before applying.
 
-![Theme picker showing a search for Catppuccin, the sun and moon filter, and a highlighted preview](docs/screenshots/theme-picker.png)
+<img src="docs/screenshots/theme-picker.png" width="776" alt="Theme picker showing a search for Catppuccin, the sun and moon filter, and a highlighted preview">
 
 ## Install locally
 
