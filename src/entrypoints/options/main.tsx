@@ -7,6 +7,7 @@ import { filterLogs } from '../../features/logs/logs';
 import { validateRules, type Rule } from '../../features/rules/rules';
 import { request } from '../../shared/protocol';
 import type { Settings } from '../../shared/protocol';
+import { settingsTabs } from '../../shared/settings-tabs';
 import { stateStorageKey } from '../../shared/state';
 import '../../shared/style.css';
 
@@ -15,14 +16,9 @@ const toDraft = (rule: Rule): Draft => ({ ...rule, domains: rule.domains.join('\
 const newDraft = (): Draft => ({ id: crypto.randomUUID(), name: '', domains: '', minWords: '5', durationMinutes: '5', interruptOnExpiry: true });
 const toRule = (draft: Draft): Rule => ({ ...draft, domains: draft.domains.split(/\n/).map(v => v.trim()).filter(Boolean), minWords: Number(draft.minWords), durationMinutes: Number(draft.durationMinutes) });
 
-const tabs = [
-  ['rules', 'Browsing rules'],
-  ['logs', 'Intention logs'],
-  ['appearance', 'Appearance'],
-] as const;
-
 function App() {
-  const [activeTab, setActiveTab] = useState<(typeof tabs)[number][0]>('rules');
+  const [activeTab, setActiveTab] = useState(() =>
+    settingsTabs.find(([id]) => location.hash === '#' + id)?.[0] ?? 'rules');
   const [data, setData] = useState<Settings>();
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [error, setError] = useState('');
@@ -91,20 +87,20 @@ function App() {
   return <main class="settings">
     <header class="brand"><span class="brand-mark" aria-hidden="true">II</span> Intention Checkpoint</header>
     <div class="settings-tabs" role="tablist" aria-label="Settings">
-      {tabs.map(([id, title], index) => <button key={id} type="button" class="quiet" role="tab"
+      {settingsTabs.map(([id, title], index) => <button key={id} type="button" class="quiet" role="tab"
         id={id + '-tab'} aria-controls={id + '-panel'} aria-selected={activeTab === id}
         tabIndex={activeTab === id ? 0 : -1} onClick={() => setActiveTab(id)}
         onKeyDown={event => {
-          const last = tabs.length - 1;
+          const last = settingsTabs.length - 1;
           const next = {
-            ArrowLeft: (index + last) % tabs.length,
-            ArrowRight: (index + 1) % tabs.length,
+            ArrowLeft: (index + last) % settingsTabs.length,
+            ArrowRight: (index + 1) % settingsTabs.length,
             Home: 0,
             End: last,
           }[event.key];
           if (next === undefined) return;
           event.preventDefault();
-          const [nextId] = tabs[next];
+          const [nextId] = settingsTabs[next];
           setActiveTab(nextId);
           document.getElementById(nextId + '-tab')?.focus();
         }}>{title}</button>)}

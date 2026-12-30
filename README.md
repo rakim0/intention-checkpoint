@@ -29,7 +29,7 @@ A local-first Chrome extension that asks you why you're opening a site you choos
 1. Clone this repository, then run `npm ci` and `npm run build` from its root.
 2. Open `chrome://extensions`, then enable **Developer mode**.
 3. Choose **Load unpacked** and select this project's `.output/chrome-mv3` directory.
-4. Click the extension's toolbar icon to open settings.
+4. Click the extension's toolbar icon and choose **Browsing rules** from the popup.
 5. Add a rule group, enter one domain per line, choose your minimum words and access duration, and save.
 
 No monitored domains are configured by default. No accounts or backend are required. To update the extension after rebuilding, click its Reload button on the Extensions page.

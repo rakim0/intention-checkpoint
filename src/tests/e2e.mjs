@@ -32,6 +32,20 @@ try {
   const id = new URL(worker.url()).hostname;
   const settings = await context.newPage();
   const base = 'chrome-extension://' + id;
+  const popupPath = await worker.evaluate(() => chrome.action.getPopup({}));
+  assert.match(popupPath, /(?:^|\/)popup\.html$/);
+  const launcher = await context.newPage();
+  await launcher.goto(new URL(popupPath, base + '/').href);
+  for (const label of ['Browsing rules', 'Intention logs', 'Appearance']) {
+    const [destination] = await Promise.all([
+      context.waitForEvent('page'),
+      launcher.getByRole('link', { name: label }).click(),
+    ]);
+    await destination.getByRole('tabpanel', { name: label }).waitFor();
+    assert.equal(await destination.getByRole('tab', { name: label }).getAttribute('aria-selected'), 'true');
+    await destination.close();
+  }
+  await launcher.close();
   await settings.goto(base + '/options.html');
   await settings.getByText('Add your first group').click();
   await settings.getByLabel('Group name').fill('Test group');

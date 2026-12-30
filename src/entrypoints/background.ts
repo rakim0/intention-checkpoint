@@ -186,7 +186,6 @@ export default defineBackground(() => {
   browser.alarms.onAlarm.addListener(alarm => {
     if (alarm.name === ALARM) void serialize(async () => { await initialize(); await reconcile(); });
   });
-  browser.action.onClicked.addListener(() => { void browser.runtime.openOptionsPage(); });
   browser.tabs.onRemoved.addListener(id => { pending.delete(id); });
   browser.tabs.onActivated.addListener(() => { void serialize(async () => { await initialize(); await reconcile(); }); });
 
