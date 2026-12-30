@@ -15,15 +15,6 @@
   padding-bottom: .85rem;
   border-bottom: 1px solid var(--line);
 }
-.settings .brand { margin: 0; font-size: .88rem; }
-.settings .brand-mark {
-  width: 27px;
-  height: 27px;
-  border-radius: 7px;
-  font-size: 16px;
-  letter-spacing: -.06em;
-  padding: 0;
-}
 .settings-tabs { display: flex; gap: .18rem; align-items: center; }
 .settings .settings-tabs [role=tab] {
   padding: .38rem .72rem;

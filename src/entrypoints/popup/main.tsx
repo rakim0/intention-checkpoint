@@ -9,7 +9,7 @@ function App() {
 
   return <main class="toolbar-popup">
     <header class="brand">
-      <span class="brand-mark" aria-hidden="true">II</span> Intention Checkpoint
+      <span class="brand-mark" aria-hidden="true">Ⅱ</span> Intention Checkpoint
     </header>
     <nav aria-label="Settings">
       {settingsTabs.map(([id, label]) => (

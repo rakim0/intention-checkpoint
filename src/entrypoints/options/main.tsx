@@ -79,7 +79,7 @@ function App() {
           Intention Checkpoint
         </div>
         <nav class="settings-tabs" role="tablist" aria-label="Settings">
-          {settingsTabs.map(([id, , title], index) => (
+          {settingsTabs.map(([id, title], index) => (
             <button
               key={id}
               type="button"

@@ -1,39 +1,42 @@
 .toolbar-popup {
-  width: 18rem;
-  padding: .85rem;
+  width: 15rem;
+  padding: .45rem;
+  background: var(--surface);
 }
 
 .toolbar-popup .brand {
-  padding: .15rem .35rem .75rem;
+  padding: .35rem .5rem .7rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .toolbar-popup nav {
   display: grid;
-  gap: .2rem;
-  padding: .25rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
+  padding-top: .35rem;
 }
 
 .toolbar-popup a {
-  display: flex;
-  justify-content: space-between;
-  gap: .75rem;
-  padding: .55rem .65rem;
+  display: grid;
+  grid-template-columns: 1fr 1rem;
+  align-items: center;
+  padding: .45rem .5rem;
   border-radius: 6px;
   color: inherit;
   text-decoration: none;
-  font-size: .9rem;
+  font-size: .82rem;
+  font-weight: 500;
 }
 
-.toolbar-popup a:hover {
-  background: color-mix(in srgb, var(--surface), currentColor 9%);
+.toolbar-popup a span {
+  color: var(--muted);
+  text-align: center;
+}
+
+.toolbar-popup a:hover,
+.toolbar-popup a:focus-visible {
+  background: color-mix(in srgb, var(--surface), currentColor 7%);
 }
 
 .toolbar-popup a:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-
-.toolbar-popup a span { color: var(--muted); }

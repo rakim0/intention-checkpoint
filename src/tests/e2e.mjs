@@ -36,10 +36,15 @@ try {
   assert.match(popupPath, /(?:^|\/)popup\.html$/);
   const launcher = await context.newPage();
   await launcher.goto(new URL(popupPath, base + '/').href);
-  for (const [label, tab] of [['Browsing rules', 'Rules'], ['Intention logs', 'History'], ['Appearance', 'Appearance']]) {
+  await launcher.getByRole('link', { name: 'Rules' }).waitFor();
+  const arrows = await launcher.locator('nav a span').evaluateAll(items =>
+    items.map(item => item.getBoundingClientRect().x));
+  assert.equal(arrows.length, 3);
+  assert.equal(new Set(arrows).size, 1, 'popup arrows should line up');
+  for (const tab of ['Rules', 'History', 'Appearance']) {
     const [destination] = await Promise.all([
       context.waitForEvent('page'),
-      launcher.getByRole('link', { name: label }).click(),
+      launcher.getByRole('link', { name: tab }).click(),
     ]);
     await destination.getByRole('tabpanel', { name: tab }).waitFor();
     assert.equal(await destination.getByRole('tab', { name: tab }).getAttribute('aria-selected'), 'true');
