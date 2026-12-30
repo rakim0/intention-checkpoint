@@ -1,23 +1,23 @@
 .settings {
-  width: min(100%, 740px);
-  margin: 1.5rem auto;
-  padding: 1.2rem 1.35rem;
+  width: min(100%, 700px);
+  margin: 1rem auto;
+  padding: .85rem 1rem;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
 .settings-header {
-  min-height: 42px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-bottom: .85rem;
+  padding-bottom: .6rem;
   border-bottom: 1px solid var(--line);
 }
 .settings-tabs { display: flex; gap: .18rem; align-items: center; }
 .settings .settings-tabs [role=tab] {
-  padding: .38rem .72rem;
+  padding: .28rem .6rem;
   border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
@@ -31,10 +31,12 @@
   color: inherit;
 }
 .settings .settings-tabs [role=tab]:hover { color: inherit; }
-.settings [role=tabpanel] { padding: 1.4rem 0 0; }
-.settings .rules-panel { padding-top: 1.2rem; }
+.settings [role=tabpanel] { padding: .85rem 0 0; }
 .settings .log-section { margin-top: 0; }
-.settings .log-section .panel { margin-top: .9rem; }
+.settings .log-section .panel { margin-top: .6rem; border: 0; padding: 0; }
+.log-section label { margin-top: 0; font-size: .8rem; }
+.log-section input[type=date], .log-section .actions button { padding: .35rem .6rem; font-size: .82rem; }
+.log-section .actions { margin-top: .6rem; }
 .settings .log-section h2 { font-size: 1rem; font-weight: 620; }
 .settings .appearance { border: 0; padding: 0; margin-top: 0; }
 @media(max-width:580px) {

@@ -4,7 +4,7 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
   position: fixed;
   inset: min(17dvh, 8rem) 0 auto;
   margin: 0 auto;
-  width: min(34rem, calc(100% - 2rem));
+  width: min(30rem, calc(100% - 2rem));
   max-height: calc(100dvh - min(17dvh, 8rem) - 1rem);
   padding: 0;
   overflow: hidden;
@@ -21,17 +21,24 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
 .theme-command-bar {
   display: flex;
   align-items: center;
-  gap: .5rem;
-  padding: .65rem;
+  gap: .35rem;
+  padding: .45rem;
   border-bottom: 1px solid var(--line);
 }
 
-.theme-command-bar input { min-width: 0; }
+.theme-command-bar input[type=search] {
+  min-width: 0;
+  height: 2rem;
+  padding: .3rem .55rem;
+  font-size: .82rem;
+  border-radius: 6px;
+}
+.theme-command-bar > button.quiet { padding: .3rem .4rem; font-size: .77rem; }
 .theme-shade-toggle {
   position: relative;
   isolation: isolate;
   display: inline-grid;
-  grid-template-columns: repeat(2, 2rem);
+  grid-template-columns: repeat(2, 1.85rem);
   flex: none;
   padding: 3px;
   border: 1px solid var(--line);
@@ -43,7 +50,7 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
   position: absolute;
   inset: 3px auto 3px 3px;
   box-sizing: border-box;
-  width: 2rem;
+  width: 1.85rem;
   border: 1px solid var(--accent);
   border-radius: 6px;
   background: color-mix(in srgb, var(--surface), var(--accent) 20%);
@@ -53,7 +60,7 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
 .theme-command-bar .theme-shade-toggle button {
   display: grid;
   place-items: center;
-  min-height: 1.85rem;
+  min-height: 1.5rem;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -70,7 +77,9 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
   padding: .35rem;
   margin: 0;
   min-height: 0;
-  max-height: 22rem;
+  max-height: 19rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -80,8 +89,9 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
   align-items: center;
   justify-content: space-between;
   gap: .5rem;
-  padding: .45rem .7rem;
-  min-height: 2.25rem;
+  padding: .22rem .55rem;
+  min-height: 1.875rem;
+  font-size: .8rem;
   border-radius: 5px;
   cursor: pointer;
   overflow-wrap: anywhere;
@@ -102,7 +112,7 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
 }
 
 .theme-command-status {
-  padding: .45rem .8rem;
+  padding: .32rem .65rem;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: .78rem;
@@ -130,20 +140,20 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
 
 .theme-checkpoint-preview {
   display: grid;
-  gap: .7rem;
-  padding: clamp(1rem, 5vw, 2.5rem);
+  gap: .55rem;
+  padding: clamp(.8rem, 3vw, 1.35rem);
   background: var(--theme-background, var(--surface));
   color: var(--theme-foreground, inherit);
 }
 
 .theme-checkpoint-preview > strong {
-  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-size: clamp(1.25rem, 3vw, 1.55rem);
   line-height: 1.15;
   letter-spacing: -.04em;
 }
 
 .theme-preview-intention {
-  padding: .7rem .85rem;
+  padding: .5rem .7rem;
   border: 1px solid var(--line);
   border-radius: 8px;
   font-size: .9rem;
@@ -172,7 +182,7 @@ html:has(.theme-dialog[open]) { overflow: hidden; }
 .theme-preview-header {
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
-  padding: .65rem 1rem;
+  padding: .45rem .8rem;
   font-size: .875rem;
 }
 
