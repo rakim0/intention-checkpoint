@@ -89,7 +89,7 @@ export function RulesSettings({ rules: initialRules, onSaved }: Props) {
       const result = await request<Settings>({ type: 'settings:save', rules: valid, expectedRules: before });
       onSaved(result);
       setUndo({ rules: before, expectedRules: result.rules });
-      setSearch('');
+      if (!inline) setSearch('');
       setNotice(message);
       setInline(undefined);
       setForm(undefined);
@@ -207,6 +207,7 @@ export function RulesSettings({ rules: initialRules, onSaved }: Props) {
           {filtered.map((rule) => {
             const isEditing = editingId === rule.id && Boolean(form);
             const name = rule.name;
+            const editingValue = inline?.id === rule.id ? inline : undefined;
             return (
               <article class="rule-row" data-rule-id={rule.id} role="listitem" key={rule.id}>
                 {isEditing && form ? (
@@ -224,74 +225,68 @@ export function RulesSettings({ rules: initialRules, onSaved }: Props) {
                       <strong>{name}</strong>
                       <span class="rule-domains">{rule.domains.join(' · ')}</span>
                     </div>
-                    <div class="rule-value">
-                      <button
-                        class="quiet value-button"
-                        type="button"
-                        aria-label={`Edit minimum words for ${name}`}
-                        disabled={Boolean(snapshot) || busy}
-                        onClick={() => {
-                          setError('');
-                          setNotice('');
-                          setSnapshot(rules);
-                          setInline({ id: rule.id, field: 'minWords', value: String(rule.minWords) });
-                        }}
-                      >
-                        <span>
-                          {rule.minWords} {rule.minWords === 1 ? 'word' : 'words'}
-                        </span>
-                      </button>
-                    </div>
-                    <div class="rule-value">
-                      <button
-                        class="quiet value-button"
-                        type="button"
-                        aria-label={`Edit access duration for ${name}`}
-                        disabled={Boolean(snapshot) || busy}
-                        onClick={() => {
-                          setError('');
-                          setNotice('');
-                          setSnapshot(rules);
-                          setInline({
-                            id: rule.id,
-                            field: 'durationMinutes',
-                            value: String(rule.durationMinutes),
-                          });
-                        }}
-                      >
-                        <span>{rule.durationMinutes} min</span>
-                      </button>
-                    </div>
+                    {(['minWords', 'durationMinutes'] as const).map((field) => {
+                      const words = field === 'minWords';
+                      const label = words ? 'minimum words' : 'access duration';
+                      const unit = words ? (rule.minWords === 1 ? 'word' : 'words') : 'min';
+                      return (
+                        <div class="rule-value" key={field}>
+                          <button
+                            class="quiet value-button"
+                            type="button"
+                            aria-label={`Edit ${label} for ${name}`}
+                            disabled={Boolean(snapshot) || busy}
+                            onClick={() => {
+                              setError('');
+                              setNotice('');
+                              setSnapshot(rules);
+                              setInline({ id: rule.id, field, value: String(rule[field]) });
+                            }}
+                          >
+                            {rule[field]} {unit}
+                          </button>
+                          {editingValue?.field === field && (
+                            <input
+                              id={words ? 'rule-words-editor' : 'rule-minutes-editor'}
+                              aria-label={words ? `Minimum words for ${name}` : `Minutes for ${name}`}
+                              type="number"
+                              min="1"
+                              step="1"
+                              value={editingValue.value}
+                              onInput={(e) => setInline({ ...editingValue, value: e.currentTarget.value })}
+                              onKeyDown={editorKey}
+                              onFocus={(e) => e.currentTarget.select()}
+                              disabled={busy}
+                              autoFocus
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
                     <p class="rule-expiry">
                       {rule.interruptOnExpiry ? 'Interrupt open tabs' : 'Ask on next visit'}
                     </p>
                     <div class="rule-edit">
-                      <button
-                        class="quiet edit-rule"
-                        type="button"
-                        aria-label={`Edit ${name}`}
-                        disabled={Boolean(snapshot) || busy}
-                        onClick={() => startEdit(rule)}
-                      >
-                        Edit
-                      </button>
+                      {editingValue ? (
+                        <div class="value-actions">
+                          <button type="button" class="quiet" aria-label="Save" title="Save (Enter)"
+                            disabled={busy} onClick={() => void saveInline()}>✓</button>
+                          <button type="button" class="quiet" aria-label="Cancel" title="Cancel (Esc)"
+                            disabled={busy} onClick={cancelInline}>×</button>
+                        </div>
+                      ) : (
+                        <button
+                          class="quiet edit-rule"
+                          type="button"
+                          aria-label={`Edit ${name}`}
+                          disabled={Boolean(snapshot) || busy}
+                          onClick={() => startEdit(rule)}
+                        >
+                          Edit
+                        </button>
+                      )}
                     </div>
                   </>
-                )}
-                {inline?.id === rule.id && (
-                  <div class="inline-row-editor">
-                    <InlineEditor
-                      id={inline.field === 'minWords' ? 'rule-words-editor' : 'rule-minutes-editor'}
-                      label={inline.field === 'minWords' ? 'Minimum words' : 'Minutes'}
-                      value={inline.value}
-                      saveLabel={inline.field === 'minWords' ? 'Save minimum words' : 'Save access duration'}
-                      busy={busy}
-                      onValue={(value) => setInline({ ...inline, value })}
-                      onKeyDown={editorKey}
-                      onCancel={cancelInline}
-                      onSave={() => void saveInline()}
-                    />
-                  </div>
                 )}
               </article>
             );
@@ -320,51 +315,6 @@ export function RulesSettings({ rules: initialRules, onSaved }: Props) {
           )}
         </div>
       )}
-    </div>
-  );
-}
-
-function InlineEditor({
-  id,
-  label,
-  value,
-  saveLabel,
-  busy,
-  onValue,
-  onKeyDown,
-  onCancel,
-  onSave,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  saveLabel: string;
-  busy: boolean;
-  onValue: (value: string) => void;
-  onKeyDown: (event: KeyboardEvent) => void;
-  onCancel: () => void;
-  onSave: () => void;
-}) {
-  return (
-    <div class="inline-editor">
-      <label for={id}>{label}</label>
-      <input
-        id={id}
-        type="number"
-        min="1"
-        step="1"
-        value={value}
-        onInput={(e) => onValue(e.currentTarget.value)}
-        onKeyDown={onKeyDown}
-        disabled={busy}
-        autoFocus
-      />
-      <button type="button" class="quiet" onClick={onCancel} disabled={busy}>
-        Cancel
-      </button>
-      <button type="button" class="tiny-save" aria-label={saveLabel} onClick={onSave} disabled={busy}>
-        Save
-      </button>
     </div>
   );
 }

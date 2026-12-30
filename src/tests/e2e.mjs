@@ -82,6 +82,18 @@ try {
       }
       assert.deepEqual(bounds[0], bounds[1], prefix + 'columns must line up');
     }
+    for (const [label, id] of [['minimum words', 'words'], ['access duration', 'minutes']]) {
+      const button = settings.getByRole('button', { name: 'Edit ' + label + ' for Videos' });
+      const before = await button.boundingBox();
+      const rows = settings.locator('.rule-row');
+      const positions = () => rows.evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
+      const initial = await positions();
+      await button.click();
+      const editor = settings.locator('#rule-' + id + '-editor');
+      assert.deepEqual(await editor.boundingBox(), before);
+      assert.deepEqual(await positions(), initial);
+      await settings.getByRole('button', { name: 'Cancel', exact: true }).click();
+    }
     assert.ok(await settings.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
   await settings.setViewportSize({ width: 940, height: 750 });

@@ -5,7 +5,7 @@
 .search-wrap input:not([type=radio]) { height: 37px; padding: .45rem .7rem; border-radius: 7px; font-size: .86rem; }
 .rules-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(74px, max-content) minmax(66px, max-content) 44px;
+  grid-template-columns: minmax(0, 1fr) minmax(74px, max-content) minmax(66px, max-content) 50px;
   column-gap: 7px;
   margin-top: .1rem;
 }
@@ -13,7 +13,7 @@
   display: grid;
   grid-template-columns: subgrid;
   grid-column: 1 / -1;
-  grid-template-rows: auto auto auto;
+  grid-template-rows: auto auto;
   align-items: center;
   min-width: 0;
   padding: .72rem .1rem .68rem;
@@ -23,7 +23,7 @@
 .rule-summary { grid-column: 1; grid-row: 1 / 3; min-width: 0; display: flex; flex-direction: column; gap: .13rem; }
 .rule-summary strong { font-size: .9rem; font-weight: 620; line-height: 1.3; overflow-wrap: anywhere; }
 .rule-domains { color: var(--muted); font-size: .76rem; line-height: 1.35; overflow-wrap: anywhere; }
-.rule-value { grid-row: 1; min-width: 0; display: flex; justify-content: center; }
+.rule-value { position: relative; grid-row: 1; min-width: 0; display: flex; justify-content: center; }
 .rules-settings .value-button {
   width: 100%;
   font-variant-numeric: tabular-nums;
@@ -39,16 +39,35 @@
 .rules-settings .value-button:hover { background: color-mix(in srgb, var(--surface), currentColor 10%); }
 .rule-expiry { grid-column: 2 / 4; grid-row: 2; text-align: center; color: var(--muted); font-size: .69rem; line-height: 1.2; margin-top: .2rem; }
 .rule-edit { grid-column: 4; grid-row: 1 / 3; justify-self: end; }
-.inline-row-editor { grid-column: 1 / -1; grid-row: 3; display: flex; justify-content: flex-end; padding: .4rem .15rem .05rem; }
+/* Keep the original button in the grid so editing never resizes a column. */
+.rule-value:has(input) .value-button { visibility: hidden; }
+.rule-value input[type=number] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  padding: 0 .25rem;
+  text-align: center;
+  border-radius: 6px;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+.rule-value input::-webkit-inner-spin-button { appearance: none; }
+.value-actions { display: flex; gap: 2px; }
+.value-actions button.quiet {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1;
+  color: inherit;
+  background: color-mix(in srgb, var(--surface), currentColor 7%);
+}
+.value-actions button.quiet:first-child { background: var(--accent); color: var(--surface); }
 .rules-settings .edit-rule { font-size: .82rem; padding: .3rem .35rem; }
 .rules-empty { color: var(--muted); font-size: .85rem; padding: 1.2rem .1rem; }
 .rules-feedback { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-top: .65rem; color: var(--muted); font-size: .76rem; }
 .rules-feedback button.quiet { padding: .25rem .45rem; font-size: .77rem; }
 .rules-error { margin: .7rem 0; font-size: .82rem; padding: .55rem .7rem; }
-.inline-editor { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
-.inline-editor label { font-size: .78rem; margin: 0; }
-.inline-editor input:not([type=radio]) { width: 86px; padding: .3rem .35rem; text-align: center; border-radius: 6px; font-size: .78rem; }
-.rules-settings .inline-editor button { padding: .3rem .5rem; font-size: .78rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .group-form { grid-column: 1 / -1; min-width: 0; padding: .85rem; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--surface), var(--accent) 2%); }
 .rule-row:has(.group-form) { display: block; }
@@ -65,12 +84,11 @@
 .group-form-actions button { padding: .4rem .62rem; font-size: .77rem; border-radius: 6px; }
 .form-spacer { flex: 1; }
 @media(max-width:480px) {
-  .rules-list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
+  .rules-list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 50px; }
   .rule-row { padding-inline: 0; row-gap: .35rem; }
   .rule-summary { grid-column: 1 / 3; grid-row: 1; }
   .rule-value { grid-row: 2; }
   .rule-edit { grid-column: 3; grid-row: 1; }
   .rule-expiry { grid-column: 1 / 3; grid-row: 3; }
-  .inline-row-editor { grid-row: 4; }
   .group-form { padding: .7rem; }
 }
